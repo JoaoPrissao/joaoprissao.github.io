@@ -210,16 +210,29 @@ try {
                 }
               }
 
-              // 5. Links internos válidos e barra final
+              // 5. Links internos válidos, âncoras e barra final
               let temPlaceholderZap = false;
+              const paginaBaseProvisoria = !!document.querySelector('.pg-base');
               for (const a of document.querySelectorAll('a[href]')) {
                 const raw = a.getAttribute('href') || '';
                 if (raw === '#whatsapp') {
                   temPlaceholderZap = true;
                   continue;
                 }
-                if (raw.startsWith('#') || raw.startsWith('mailto:') || raw.startsWith('tel:')) continue;
-                if (/^https?:\/\//i.test(raw)) continue;
+                if (raw.startsWith('mailto:') || raw.startsWith('tel:')) continue;
+                if (raw.startsWith('#')) {
+                  const idAlvo = raw.slice(1);
+                  if (idAlvo && !document.getElementById(idAlvo)) {
+                    problemas.push(`âncora quebrada na página: ${raw}`);
+                  }
+                  continue;
+                }
+                if (/^https?:\/\//i.test(raw)) {
+                  if (grupo === 's' && /(?:5543)?99968-?4348/.test(raw)) {
+                    problemas.push(`página de serviço contém número pessoal de recrutadores: ${raw}`);
+                  }
+                  continue;
+                }
 
                 const url = new URL(raw, location.origin);
                 if (url.origin === location.origin) {
@@ -228,6 +241,13 @@ try {
                     problemas.push(`link interno sem barra final: ${raw}`);
                   } else if (!rotasValidas.includes(url.pathname)) {
                     problemas.push(`link interno quebrado: ${raw}`);
+                  }
+                  if (url.pathname === location.pathname && url.hash) {
+                    const idAlvo = url.hash.slice(1);
+                    const pendenteEtapa4 = paginaBaseProvisoria && (idAlvo === 'pj-sobre' || idAlvo === 'pj-exp');
+                    if (idAlvo && !pendenteEtapa4 && !document.getElementById(idAlvo)) {
+                      problemas.push(`âncora quebrada na página: ${raw}`);
+                    }
                   }
                   if (grupo === 'p' && rotasServicos.includes(url.pathname)) {
                     problemas.push(`página de Projetos aponta para serviço: ${raw}`);
@@ -243,10 +263,30 @@ try {
                 }
               }
 
-              // 6. Travessão longo (—) e textos pendentes
+              // 6. Travessão longo (—) em texto, metadados e acessibilidade, e textos pendentes
               const texto = document.body.innerText || '';
               if (texto.includes('\u2014')) {
                 problemas.push('travessão longo (—) encontrado no texto');
+              }
+              if (document.title.includes('\u2014')) {
+                problemas.push(`travessão longo (—) encontrado no <title>: ${document.title}`);
+              }
+              const metaDesc = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+              if (metaDesc.includes('\u2014')) {
+                problemas.push('travessão longo (—) encontrado em meta[name="description"]');
+              }
+              for (const img of document.querySelectorAll('img[alt]')) {
+                if ((img.getAttribute('alt') || '').includes('\u2014')) {
+                  problemas.push(`travessão longo (—) encontrado em alt de imagem: ${img.getAttribute('src')}`);
+                }
+              }
+              for (const el of document.querySelectorAll('[aria-label]')) {
+                if ((el.getAttribute('aria-label') || '').includes('\u2014')) {
+                  problemas.push(`travessão longo (—) encontrado em aria-label: ${el.getAttribute('aria-label')}`);
+                }
+              }
+              if (grupo === 's' && /(?:5543)?99968-?4348/.test(texto)) {
+                problemas.push('página de serviço expõe número de WhatsApp de recrutadores no texto');
               }
               const proibidos = [
                 /\bTODO\b/,
@@ -362,8 +402,96 @@ try {
       await ctxPt.close();
     }
 
+    // 3. Movimento normal (saudação, Lenis, cortina, botão voltar) e modo sem JS (no Chromium)
+    if (nomeMotor === 'chromium') {
+      const ctxMov = await browser.newContext({
+        viewport: { width: 1525, height: 682 },
+        locale: 'pt-BR',
+        timezoneId: 'America/Sao_Paulo',
+        reducedMotion: 'no-preference',
+      });
+      const pMov = await ctxMov.newPage();
+      const errosMov = [];
+      pMov.on('pageerror', err => errosMov.push(`pageerror: ${String(err)}`));
+      pMov.on('console', msg => {
+        if (msg.type() === 'error') errosMov.push(`console.error: ${msg.text()}`);
+      });
+
+      await pMov.goto(siteUrl + '/', { waitUntil: 'load' });
+      await pMov.waitForFunction(
+        () => {
+          const ct = document.querySelector('#cortina');
+          return (
+            ct &&
+            getComputedStyle(ct).visibility === 'hidden' &&
+            !document.documentElement.classList.contains('saudacao')
+          );
+        },
+        null,
+        { timeout: 5000 }
+      );
+
+      await pMov.locator('.nv nav a').first().click();
+      await pMov.waitForURL('**/programacao/', { timeout: 5000 });
+      await pMov.waitForFunction(
+        () => {
+          const ct = document.querySelector('#cortina');
+          return (
+            ct &&
+            getComputedStyle(ct).visibility === 'hidden' &&
+            !document.documentElement.classList.contains('entrando') &&
+            !document.documentElement.classList.contains('saudacao')
+          );
+        },
+        null,
+        { timeout: 5000 }
+      );
+
+      await pMov.goBack({ waitUntil: 'load' });
+      await pMov.waitForTimeout(350);
+      const aposVoltar = await pMov.evaluate(() => {
+        const ct = document.querySelector('#cortina');
+        return {
+          path: location.pathname,
+          vis: ct ? getComputedStyle(ct).visibility : 'missing',
+          saudacao: document.documentElement.classList.contains('saudacao'),
+          entrando: document.documentElement.classList.contains('entrando'),
+        };
+      });
+      if (aposVoltar.path !== '/' || aposVoltar.vis !== 'hidden' || aposVoltar.saudacao || aposVoltar.entrando) {
+        registrar(nomeMotor, '/', 'movimento-voltar', `estado inválido após voltar: ${JSON.stringify(aposVoltar)}`);
+      }
+      for (const err of errosMov) registrar(nomeMotor, '/', 'movimento', err);
+      await ctxMov.close();
+
+      // Sem JavaScript: conteúdo principal e contato legíveis, cortina escondida
+      const ctxNoJs = await browser.newContext({
+        viewport: { width: 1525, height: 682 },
+        javaScriptEnabled: false,
+      });
+      const pNoJs = await ctxNoJs.newPage();
+      for (const rotaNoJs of ['/', '/projetos/']) {
+        await pNoJs.goto(siteUrl + rotaNoJs, { waitUntil: 'load' });
+        const stNoJs = await pNoJs.evaluate(() => {
+          const h1 = document.querySelector('h1');
+          const co = document.querySelector('.co');
+          const ct = document.querySelector('#cortina');
+          return {
+            h1Texto: h1?.textContent?.trim() || '',
+            h1Op: h1 ? getComputedStyle(h1).opacity : '0',
+            coOp: co ? getComputedStyle(co).opacity : '0',
+            ctVis: ct ? getComputedStyle(ct).visibility : 'missing',
+          };
+        });
+        if (!stNoJs.h1Texto || stNoJs.h1Op === '0' || stNoJs.coOp === '0' || stNoJs.ctVis !== 'hidden') {
+          registrar(nomeMotor, rotaNoJs, 'sem-js', `conteúdo bloqueado sem JS: ${JSON.stringify(stNoJs)}`);
+        }
+      }
+      await ctxNoJs.close();
+    }
+
     await browser.close();
-    console.log(`${nomeMotor}: conferido (${ROTAS.length} rotas x ${TAMANHOS.length} tamanhos + i18n)`);
+    console.log(`${nomeMotor}: conferido (${ROTAS.length} rotas x ${TAMANHOS.length} tamanhos + i18n${nomeMotor === 'chromium' ? ' + movimento + sem-js' : ''})`);
   }
 } finally {
   localServer?.close();
