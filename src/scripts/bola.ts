@@ -66,14 +66,13 @@ export function iniciarBola() {
 
   const seta = () => ico(estadoMotor.W > 760 ? 'arrow-right' : 'arrow-down');
 
-  const rotulo = (t: string, g?: boolean, ehGrande?: boolean) => {
+  const rotulo = (t: string, g?: boolean) => {
     if (t === rotAtual) return;
     rotAtual = t;
     rot.classList.remove('on');
     if (!t) return;
     rot.innerHTML = t === 'seta' ? seta() : t;
     const gr1 =
-      !!ehGrande ||
       t === 'Fale comigo' ||
       t === 'Get in touch' ||
       t.includes('projetos') ||
@@ -209,10 +208,7 @@ export function iniciarBola() {
     const r = Math.max(0, B.r);
     bola.style.transform = `translate3d(${B.x.toFixed(2)}px,${B.y.toFixed(2)}px,0)`;
     disco.style.transform = `scale(${(r / 150).toFixed(4)})`;
-    const ehGrande = Boolean(
-      a.e && (a.e.classList.contains('gd') || (a.e.classList.contains('nb') && a.e.closest('.rr')))
-    );
-    rotulo(a.t || '', a.g, ehGrande);
+    rotulo(a.t || '', a.g);
     rot.classList.toggle('on', !!a.t && r > 20 && r > a.r * 0.62);
   });
 }
