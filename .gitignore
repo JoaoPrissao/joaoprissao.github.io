@@ -1,0 +1,19 @@
+# Build e cache
+dist/
+.astro/
+node_modules/
+npm-debug.log*
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Harness local e configuracoes por agente (nunca versionar caminhos locais nem notas internas)
+CLAUDE.local.md
+GEMINI.local.md
+.claude/
+.agent/
+.agents/
+.codex/
+comparacao/
