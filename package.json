@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "tipos": "tsc --noEmit",
     "comparar": "node scripts/comparar.mjs",
     "conferir": "node scripts/conferir.mjs"
   },
