@@ -23,9 +23,10 @@ export function iniciarCortina() {
   };
 
   const palavra = (t: string, ms = 460) => {
-    txCort.innerHTML = `<span>${t}</span>`;
-    const span = txCort.firstElementChild as HTMLElement | null;
-    span?.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], {
+    const span = document.createElement('span');
+    span.textContent = t;
+    txCort.replaceChildren(span);
+    span.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], {
       duration: ms,
       easing: 'cubic-bezier(.2,.7,.1,1)',
     });
@@ -117,7 +118,9 @@ export function iniciarCortina() {
     if (entrando) {
       lenis?.stop();
       if (entrando !== '1') {
-        txCort.innerHTML = `<span>${entrando}</span>`;
+        const span = document.createElement('span');
+        span.textContent = entrando;
+        txCort.replaceChildren(span);
       }
       await espera(230);
       raiz.classList.remove('entrando');
