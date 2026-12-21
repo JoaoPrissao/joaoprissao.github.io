@@ -798,10 +798,6 @@ html.entrando .ct {
     margin-top: 25vw;
     padding-top: 54px;
   }
-  .co.curto {
-    margin-top: 0;
-    padding-top: 0;
-  }
   .on1 {
     height: 21vw;
   }
@@ -825,6 +821,9 @@ html.entrando .ct {
     padding: 29vw 0 52px;
     font-size: 21px;
     gap: 16px;
+  }
+  .curto .ce {
+    padding: 52px 0 60px;
   }
   .ce .as {
     margin: 8px 0 0;
