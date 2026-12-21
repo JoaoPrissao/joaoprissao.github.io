@@ -50,7 +50,9 @@ interface Cena {
 }
 
 const cenas: Cena[] = [];
+const antesDasCenas: Array<(t: number) => void> = [];
 const passos: Array<(t: number, dt: number) => void> = [];
+const passosFinais: Array<(t: number, dt: number) => void> = [];
 const medidas: Array<() => void> = [];
 
 const olho = new IntersectionObserver(
@@ -70,8 +72,16 @@ export function registrarCena(el: Element | null, f: (r: DOMRect, t: number, dt:
   olho.observe(el);
 }
 
+export function registrarAntesDasCenas(f: (t: number) => void) {
+  antesDasCenas.push(f);
+}
+
 export function registrarPasso(f: (t: number, dt: number) => void) {
   passos.push(f);
+}
+
+export function registrarPassoFinal(f: (t: number, dt: number) => void) {
+  passosFinais.push(f);
 }
 
 export function registrarMedida(f: () => void) {
@@ -138,6 +148,10 @@ export function iniciarLaco() {
     if (Math.abs(ds) > 0.5) estadoMotor.dir = ds > 0 ? 1 : -1;
     estadoMotor.vs += (Math.min(9, Math.abs(ds) / dt / 300) - estadoMotor.vs) * Math.min(1, dt * 6);
 
+    for (const f of antesDasCenas) {
+      f(t);
+    }
+
     // Lê todas as medidas primeiro, depois escreve.
     const lidos: Array<[Cena, DOMRect]> = [];
     for (const c of cenas) {
@@ -148,6 +162,10 @@ export function iniciarLaco() {
     }
 
     for (const f of passos) {
+      f(t, dt);
+    }
+
+    for (const f of passosFinais) {
       f(t, dt);
     }
 

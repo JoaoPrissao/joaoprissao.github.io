@@ -1,4 +1,4 @@
-import { $, $$, calmo, estadoMotor, ico, registrarPasso } from './motor';
+import { $, $$, calmo, estadoMotor, ico, registrarAntesDasCenas, registrarPassoFinal } from './motor';
 
 export interface AlvoBola {
   e?: Element;
@@ -170,12 +170,14 @@ export function iniciarBola() {
     return { x: W * 0.09, y: -70, r: 3, t: '', k: 90, c: 18 };
   };
 
-  registrarPasso((t, dt) => {
+  registrarAntesDasCenas((t) => {
     if (Math.abs(estadoMotor.ds) > 0.5 && mx >= 0 && t - tSob > 90) {
       tSob = t;
       sob = document.elementFromPoint(mx, my)?.closest<HTMLElement>('[data-bola],.bt,.nb') || null;
     }
+  });
 
+  registrarPassoFinal((t, dt) => {
     const a = destino(t);
     const bx = a.bx ?? a.x;
     const by = a.by ?? a.y;
