@@ -110,7 +110,7 @@ src/
 - **Sem JavaScript:** elementos revelados ao rolar (`[data-sobe]`, `.su`, `.ch p`) só ficam ocultos quando `html.js` está ativa (aplicada via script inline no `<head>`).
 - **Menos movimento (`prefers-reduced-motion: reduce`):** sem saudação, sem cortina, sem animação contínua; todo conteúdo imediatamente legível.
 - **Idioma automático:** roda apenas nas páginas PT, antes dos estilos, quando não há escolha salva em `localStorage.getItem('lingua')` e `!(/^pt\b/i.test(navigator.language))`. A regex de robôs (`/bot|crawl|spider|inspectiontool/i`) **não deve incluir `linkedin`** para não bloquear o navegador embutido do app do LinkedIn.
-- **Cortina MPA e `bfcache`:** links internos gravam `sessionStorage.setItem('cortina', '1')` antes de navegar; `<head>` aplica `html.entrando` antes da primeira pintura; `pageshow` com `e.persisted` esconde a cortina ao voltar no histórico.
+- **Cortina MPA e `bfcache`:** links internos gravam em `sessionStorage` (`cortina`) o nome da página de destino (ou `'1'` como fallback) antes de navegar; `<head>` aplica `html.entrando` antes da primeira pintura; `pageshow` com `e.persisted` esconde a cortina ao voltar no histórico.
 - **Sitemap:** os slugs PT e EN são diferentes (`/programacao/` vs `/en/programming/`), portanto o `hreflang` vive no `<head>` gerado por `src/i18n/rotas.ts`, e o sitemap lista todas as URLs canônicas excluindo `/404/`.
 - **Textos:** sem travessão longo (`—`), sem inventar números, sem vazar notas internas ou itens exclusivos do protótipo.
 
