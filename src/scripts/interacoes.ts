@@ -18,11 +18,16 @@ export function iniciarInteracoes() {
   const msgCopiado = aviso?.dataset.copiado || 'E-mail copiado.';
 
   document.addEventListener('click', (e) => {
-    const mail = (e.target as Element | null)?.closest<HTMLElement>('[data-mail]');
+    const mail = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-mail]');
     if (mail) {
-      navigator.clipboard?.writeText(EMAIL).then(
+      // Só cancela o mailto: quando dá para copiar; sem clipboard, o link segue normal.
+      if (!navigator.clipboard) return;
+      e.preventDefault();
+      navigator.clipboard.writeText(EMAIL).then(
         () => avisar(msgCopiado),
-        () => {}
+        () => {
+          window.location.href = mail.href;
+        }
       );
       return;
     }
