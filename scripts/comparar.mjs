@@ -8,6 +8,8 @@
 //   --rotas rotas.json          endereços diferentes dos padrões
 //
 // Precisa de @playwright/test, pixelmatch e pngjs. As peças do site têm que manter os ids e as classes do protótipo.
+// No protótipo as nove páginas estão no mesmo documento: toda peça é procurada só na página visível
+// (main:not([hidden])) ou fora de qualquer main (topo, menu, bola, botão fixo). No site, cada página é um documento.
 //
 // O que ele confere, nas duas páginas lado a lado, no mesmo navegador:
 //   1. o protótipo não foi alterado (gabarito.json);
@@ -78,7 +80,7 @@ const foto = async (gs, pagina, W, H, nome) => {
   const arq = `${pagina}-${W}x${H}-${achados.length}.png`; writeFileSync(join(SAIDA, arq), PNG.sync.write(j)); achados.push({ pagina, tamanho: `${W}x${H}`, onde: nome, quanto: n.toFixed(2) + '% da tela', arq });
 };
 const palavras = g => g.evaluate(() => { const n = {}; for (const w of document.body.innerText.replace(/[\u200b\s]+/g, ' ').trim().split(' ')) n[w] = (n[w] || 0) + 1; return n; });
-const valores = g => g.evaluate(([ps, pr]) => ps.map(s => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return pr.map(p => c.getPropertyValue(p)); }), [PECAS, PROPS]);
+const valores = g => g.evaluate(([ps, pr]) => { const achar = s => document.querySelector(`main:not([hidden]) ${s}`) || [...document.querySelectorAll(s)].find(e => !e.closest('main')); return ps.map(s => { const e = achar(s); if (!e) return null; const c = getComputedStyle(e); return pr.map(p => c.getPropertyValue(p)); }); }, [PECAS, PROPS]);
 
 for (const [W, H] of TAMANHOS) {
   const fila = [...PAGINAS]; // três páginas por vez
@@ -91,8 +93,8 @@ for (const [W, H] of TAMANHOS) {
     if (dif.length) achados.push({ pagina: p, tamanho: `${W}x${H}`, onde: 'texto', quanto: dif.slice(0, 14).map(w => `"${w}" ${tx[0][w] || 0}x no protótipo e ${tx[1][w] || 0}x no site`).join('; ') });
     for (let y = 0; y < hs[0]; y += Math.round(H * .8)) { await rolar(gs, y); await foto(gs, p, W, H, `rolagem em ${y} px`); }
     for (const [q, nome, cliques, onde, meio] of ESTADOS.filter(e => e[0] === p)) {
-      for (const g of gs) { await g.evaluate(([s, m]) => { const e = s && document.querySelector(s); scrollTo(0, e ? e.getBoundingClientRect().top + scrollY - 20 : m ? innerHeight : 0); }, [onde, meio]); await g.waitForTimeout(260);
-        for (const s of cliques) { const ok = await g.evaluate(s => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, s); if (!ok && g === gs[1]) achados.push({ pagina: p, tamanho: `${W}x${H}`, onde: nome, quanto: `não achei ${s} no site` }); await g.waitForTimeout(120); } await g.waitForTimeout(700); await pronta(g); }
+      for (const g of gs) { await g.evaluate(([s, m]) => { const achar = s => document.querySelector(`main:not([hidden]) ${s}`) || [...document.querySelectorAll(s)].find(e => !e.closest('main')); const e = s && achar(s); scrollTo(0, e ? e.getBoundingClientRect().top + scrollY - 20 : m ? innerHeight : 0); }, [onde, meio]); await g.waitForTimeout(260);
+        for (const s of cliques) { const ok = await g.evaluate(s => { const achar = s => document.querySelector(`main:not([hidden]) ${s}`) || [...document.querySelectorAll(s)].find(e => !e.closest('main')); const e = achar(s); if (e) e.click(); return !!e; }, s); if (!ok && g === gs[1]) achados.push({ pagina: p, tamanho: `${W}x${H}`, onde: nome, quanto: `não achei ${s} no site` }); await g.waitForTimeout(120); } await g.waitForTimeout(700); await pronta(g); }
       await foto(gs, p, W, H, nome); for (const g of gs) await g.keyboard.press('Escape'); await gs[0].waitForTimeout(300);
     }
     if (gs[1].erros.length) achados.push({ pagina: p, tamanho: `${W}x${H}`, onde: 'erro no console', quanto: [...new Set(gs[1].erros)].slice(0, 3).join(' | ') });
