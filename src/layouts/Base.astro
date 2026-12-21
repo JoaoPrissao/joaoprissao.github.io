@@ -1,0 +1,115 @@
+---
+import '../styles/base.css';
+import { WHATSAPP_SERVICOS, linkWhatsappServicos } from '../dados/contatos';
+import { traco } from '../dados/ondas';
+import { ROTAS, textos, urlAbsoluta, type Lang, type PaginaId } from '../i18n';
+import Contato from '../components/Contato.astro';
+import MenuPainel from '../components/MenuPainel.astro';
+import SvgDefs from '../components/SvgDefs.astro';
+import Topo from '../components/Topo.astro';
+
+interface Props {
+  lang: Lang;
+  pagina: PaginaId;
+  cabecalhoNoSlot?: boolean;
+  incluirContato?: boolean;
+}
+
+const { lang, pagina, cabecalhoNoSlot = false, incluirContato = true } = Astro.props;
+const rota = ROTAS[pagina];
+const t = textos(lang);
+const seo = t.seo[pagina];
+const urlPt = urlAbsoluta(rota.pt);
+const urlEn = urlAbsoluta(rota.en);
+const canonical = lang === 'pt' ? urlPt : urlEn;
+
+const cfgContato = t.contato.porPagina[pagina];
+const hrefZapFixo = linkWhatsappServicos(cfgContato.zap || t.contato.zapPadraoServicos);
+const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+
+const dCortina1 = traco(0.9, 40);
+const dCortina2 = traco(0.9, 130);
+---
+
+<!DOCTYPE html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {lang === 'pt' && (
+      <script is:inline define:vars={{ ingles: rota.en }}>
+        try {
+          const robo = /bot|crawl|spider|inspectiontool/i.test(navigator.userAgent);
+          if (!robo && !localStorage.getItem('lingua') && !/^pt\b/i.test(navigator.language)) {
+            location.replace(ingles + location.hash);
+          }
+        } catch {}
+      </script>
+    )}
+    <script is:inline>
+      try {
+        const d = document.documentElement;
+        d.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          if (sessionStorage.getItem('cortina')) d.classList.add('entrando');
+          else if (sessionStorage.getItem('jvp-oi') !== '1') d.classList.add('saudacao');
+        }
+      } catch {}
+    </script>
+    <title>{seo.titulo}</title>
+    <meta name="description" content={seo.descricao} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={urlPt} />
+    <link rel="alternate" hreflang="en" href={urlEn} />
+    <link rel="alternate" hreflang="x-default" href={urlPt} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={seo.titulo} />
+    <meta property="og:description" content={seo.descricao} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'pt' ? 'pt_BR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icone.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+  </head>
+  <body data-pagina={pagina} data-grupo={rota.grupo} data-lang={lang}>
+    <SvgDefs />
+    <main id={`pg-${pagina}`} data-pg={pagina}>
+      {!cabecalhoNoSlot && <Topo lang={lang} pagina={pagina} />}
+      <slot />
+      {incluirContato && <Contato lang={lang} pagina={pagina} />}
+    </main>
+
+    <div class="bl" id="bola" aria-hidden="true"><i></i><span></span></div>
+    {rota.grupo === 's' && (
+      <a class="zp" id="zap" href={hrefZapFixo} aria-label={t.nav.ariaWhatsapp} {...externoZap}>
+        <svg aria-hidden="true"><use href="#i-whatsapp-logo" /></svg>
+      </a>
+    )}
+    <MenuPainel lang={lang} pagina={pagina} />
+    <div
+      class="ct"
+      id="cortina"
+      aria-hidden="true"
+      data-oi1={t.saudacao[0]}
+      data-oi2={t.saudacao[1]}
+    >
+      <svg class="o1" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={dCortina1} /></svg>
+      <svg class="o2" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={dCortina2} /></svg>
+      <p><span>{t.saudacao[0]}</span></p>
+    </div>
+    <script is:inline>
+      try {
+        const c = sessionStorage.getItem('cortina');
+        if (c && c !== '1') {
+          const s = document.querySelector('#cortina p span');
+          if (s) s.textContent = c;
+        }
+      } catch {}
+    </script>
+    <div class="av" id="aviso" role="status" data-copiado={t.contato.emailCopiado}></div>
+    <script>
+      import '../scripts/iniciar';
+    </script>
+  </body>
+</html>

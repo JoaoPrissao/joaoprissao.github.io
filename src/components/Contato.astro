@@ -1,0 +1,89 @@
+---
+import {
+  EMAIL,
+  GITHUB_URL,
+  LINKEDIN_URL,
+  WHATSAPP_SERVICOS,
+  linkWhatsappProjetos,
+  linkWhatsappServicos,
+} from '../dados/contatos';
+import { traco } from '../dados/ondas';
+import { ROTAS, textos, type Lang, type PaginaId } from '../i18n';
+import Rodape from './Rodape.astro';
+
+interface Props {
+  lang: Lang;
+  pagina: PaginaId;
+}
+
+const { lang, pagina } = Astro.props;
+const t = textos(lang);
+const grupo = ROTAS[pagina].grupo;
+const cfg = t.contato.porPagina[pagina];
+
+const ID_CONTATO: Partial<Record<PaginaId, string>> = {
+  inicio: 'contato',
+  programacao: 'p-contato',
+  ingles: 'i-contato',
+  video: 'v-contato',
+  projetos: 'pj-contato',
+};
+
+const idSecao = ID_CONTATO[pagina];
+const hrefZapServico = cfg.zap ? linkWhatsappServicos(cfg.zap) : '#whatsapp';
+const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const dOnda = traco(1, 60);
+---
+
+<section
+  class:list={['co', { pr: cfg.tituloPequeno, curto: cfg.curto }]}
+  id={idSecao}
+  data-tom="e"
+  data-onda={cfg.curto ? undefined : ''}
+>
+  {!cfg.curto && (
+    <>
+      <svg class="on1" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d={dOnda} />
+      </svg>
+      <h2 data-sobe>{cfg.titulo}</h2>
+      <div class="rr">
+        {grupo === 's' ? (
+          <a class="nb" href={hrefZapServico} data-ninho={cfg.botaoHtml} {...externoZap}>
+            <span set:html={cfg.botaoHtml} />
+          </a>
+        ) : (
+          <a class="nb" href={`mailto:${EMAIL}`} data-mail data-ninho={cfg.botaoHtml}>
+            <span set:html={cfg.botaoHtml} />
+          </a>
+        )}
+      </div>
+    </>
+  )}
+  <div class="ce">
+    <a href={`mailto:${EMAIL}`} data-mail>{EMAIL}</a>
+    {grupo === 'p' ? (
+      <>
+        <a class="wz" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true"><use href="#i-linkedin-logo" /></svg>
+          <span>{t.contato.linkedin}</span>
+        </a>
+        <a class="wz" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true"><use href="#i-github-logo" /></svg>
+          <span>{t.contato.github}</span>
+        </a>
+        <a class="wz" href={linkWhatsappProjetos()} target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true"><use href="#i-whatsapp-logo" /></svg>
+          <span>{t.contato.whatsapp}</span>
+        </a>
+      </>
+    ) : (
+      <a class="wz" href={hrefZapServico} {...externoZap}>
+        <svg aria-hidden="true"><use href="#i-whatsapp-logo" /></svg>
+        <span>{t.contato.whatsapp}</span>
+      </a>
+    )}
+    {cfg.assinatura && <span class="as">{cfg.assinatura}</span>}
+  </div>
+  <Rodape lang={lang} pagina={pagina} />
+</section>

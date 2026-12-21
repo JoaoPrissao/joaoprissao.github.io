@@ -1,0 +1,27 @@
+---
+import { caminho, outroIdioma, textos, type Lang, type PaginaId } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  pagina: PaginaId;
+}
+
+const { lang, pagina } = Astro.props;
+const t = textos(lang);
+const outro = outroIdioma(lang);
+const hrefOutro = caminho(pagina, outro);
+---
+
+<span class="id">
+  {lang === 'pt' ? (
+    <>
+      <span>PT</span>
+      <a href={hrefOutro} data-lingua="en" aria-label={t.nav.ariaOutroIdioma}>EN</a>
+    </>
+  ) : (
+    <>
+      <a href={hrefOutro} data-lingua="pt" aria-label={t.nav.ariaOutroIdioma}>PT</a>
+      <span>EN</span>
+    </>
+  )}
+</span>
