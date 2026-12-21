@@ -43,7 +43,7 @@ const ESTADOS = [
   ['projetos', 'card aberto', ['#cards .rx:nth-child(2) .rh'], '#cards'], ['projetos', 'por área', ['[data-ver="area"]', '[data-fa="2"]'], '#pj-topo']
 ];
 // peças em que também se comparam os valores
-const PECAS = ['body', 'h1', 'h2', '.rt', '.pq', '.le', '.tx', '.lg svg', '.nv nav a', '.nv sup', '.bt', '.nb', '.mn', '.zp', '.pnl', '.pnl a', '#bola i', '#bola span', '.rh', '.rp', '.ry', '.pl', '.tela', 'mark', '.ce button', 'footer', 'footer small', '.ml>span', '.su', '.pn img', '.ps li', '.tb button', '.cd'];
+const PECAS = ['body', 'h1', 'h2', '.rt', '.pq', '.le', '.tx', '.lg svg', '.nv nav a', '.nv sup', '.bt', '.nb', '.mn', '.zp', '.pnl', '.pnl a', '#bola i', '#bola span', '.rh', '.rp', '.ry', '.pl', '.tela', 'mark', '.ce [data-mail]', 'footer', 'footer small', '.ml>span', '.su', '.pn img', '.ps li', '.tb button', '.cd'];
 const PROPS = ['font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'color', 'background-color', 'border-radius', 'box-shadow', 'transition-property', 'transition-duration', 'transition-timing-function', 'transition-delay', 'animation-duration'];
 
 if (!existsSync(join(PROTO, 'index.html'))) { console.error('Não achei o protótipo em', PROTO); process.exit(2); }
