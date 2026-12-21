@@ -15,12 +15,14 @@ export function iniciarOndas() {
     if (!p) return;
     p.setAttribute('d', traco(1, 60));
     const pathEl = p;
+    const rawIndice = s.dataset.onda;
+    const indice = rawIndice !== undefined && rawIndice !== '' ? Number(rawIndice) : i;
     registrarCena(s, (r, t) => {
       const { W, H } = estadoMotor;
       if (r.top > H + W * 0.16 || r.top < -60) return;
       pathEl.setAttribute(
         'd',
-        traco(suave(lim((r.top - H * 0.1) / (H * 0.78))), 60 + i * 70 + (calmo ? 0 : (t / 1000) * 7))
+        traco(suave(lim((r.top - H * 0.1) / (H * 0.78))), 60 + indice * 70 + (calmo ? 0 : (t / 1000) * 7))
       );
     });
   });

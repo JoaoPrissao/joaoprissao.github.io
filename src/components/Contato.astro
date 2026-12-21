@@ -29,7 +29,16 @@ const ID_CONTATO: Partial<Record<PaginaId, string>> = {
   projetos: 'pj-contato',
 };
 
+const INDICE_ONDA: Partial<Record<PaginaId, number>> = {
+  inicio: 0,
+  programacao: 1,
+  ingles: 2,
+  video: 3,
+  projetos: 4,
+};
+
 const idSecao = ID_CONTATO[pagina];
+const indiceOnda = INDICE_ONDA[pagina];
 const hrefZapServico = cfg.zap ? linkWhatsappServicos(cfg.zap) : '#whatsapp';
 const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const dOnda = traco(1, 60);
@@ -39,7 +48,7 @@ const dOnda = traco(1, 60);
   class:list={['co', { pr: cfg.tituloPequeno, curto: cfg.curto }]}
   id={idSecao}
   data-tom="e"
-  data-onda={cfg.curto ? undefined : ''}
+  data-onda={cfg.curto || indiceOnda === undefined ? undefined : String(indiceOnda)}
 >
   {!cfg.curto && (
     <>
