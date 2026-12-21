@@ -25,7 +25,7 @@ O design está congelado e segue fielmente o protótipo aprovado:
 
 - Não alterar ordem/tamanho de seções, espaçamentos, cores, tipografia, imagens, textos aprovados, `id`s, classes, animações, curvas ou tempos.
 - Portar o código do protótipo mantendo os mesmos seletores e durações. Não simplificar nem propor melhorias de design por conta própria.
-- **Nunca editar a pasta do protótipo (`design/`) nem `scripts/comparar.mjs`.** Eles são a referência e o árbitro. Se um deles precisar mudar, parar e pedir ao João: a correção é feita fora deste repositório, com o OK dele, e chega como arquivo novo. `scripts/comparar.mjs` é sempre cópia idêntica de `design/ferramentas/comparar.mjs`.
+- **Nunca editar a pasta do protótipo (`design/`), `scripts/comparar.mjs` nem `scripts/conferir.mjs`.** Eles são a referência e os árbitros. Se um deles precisar mudar, parar e pedir ao João: a correção é feita fora deste repositório, com o OK dele, e chega como arquivo novo. Os dois scripts são sempre cópias idênticas dos de `design/ferramentas/`.
 - Quem valida fidelidade são os verificadores determinísticos (`npm run comparar` e `npm run conferir`), nunca inspeção subjetiva.
 - Se algo for tecnicamente impossível no site real, parar, explicar opções e aguardar aprovação explícita por escrito; toda exceção aprovada entra em `diferencas-aprovadas.json` com motivo e data.
 

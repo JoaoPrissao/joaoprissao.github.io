@@ -5,10 +5,20 @@
 //   node scripts/conferir.mjs --site http://localhost:4321
 //   node scripts/conferir.mjs --motores chromium --tamanhos 1525x682,390x844
 //   node scripts/conferir.mjs --modo publicacao
+//
+// Este arquivo é cópia idêntica de design/ferramentas/conferir.mjs. Quem constrói o site não o edita.
+// Saída: 0 aprovado, 1 reprovado, 2 não deu para conferir (falta o build ou a própria conferência quebrou).
 import { chromium, firefox, webkit } from '@playwright/test';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
+
+const quebrou = (e) => {
+  console.error('\nNÃO DEU PARA CONFERIR (não é aprovação nem reprovação):', e?.message || e);
+  process.exit(2);
+};
+process.on('uncaughtException', quebrou);
+process.on('unhandledRejection', quebrou);
 
 const op = (n, padrao) => {
   const i = process.argv.indexOf('--' + n);
@@ -61,6 +71,12 @@ const ROTAS_SERVICOS = new Set([
   '/en/english-lessons/',
   '/en/video/',
 ]);
+
+// O número dos recrutadores sai do próprio site: se ele mudar, a conferência acompanha.
+const contatos = readFileSync(resolve('src/dados/contatos.ts'), 'utf8');
+const numeroProjetos = (contatos.match(/WHATSAPP_PROJETOS\s*=\s*'(\d{9,})'/) || [])[1];
+if (!numeroProjetos) throw new Error('Não achei WHATSAPP_PROJETOS em src/dados/contatos.ts.');
+const NUMERO_PROJETOS = `${numeroProjetos.slice(-9, -4)}[-\\s]?${numeroProjetos.slice(-4)}`;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -175,7 +191,8 @@ try {
           await page.waitForTimeout(60);
 
           const dados = await page.evaluate(
-            ({ esperadaLang, grupo, rotasValidas, rotasServicos, modo }) => {
+            ({ esperadaLang, grupo, rotasValidas, rotasServicos, modo, numeroProjetos }) => {
+              const reNumero = new RegExp(numeroProjetos);
               const problemas = [];
               const notas = [];
 
@@ -228,7 +245,7 @@ try {
                   continue;
                 }
                 if (/^https?:\/\//i.test(raw)) {
-                  if (grupo === 's' && /(?:5543)?99968-?4348/.test(raw)) {
+                  if (grupo === 's' && reNumero.test(raw)) {
                     problemas.push(`página de serviço contém número pessoal de recrutadores: ${raw}`);
                   }
                   continue;
@@ -285,7 +302,7 @@ try {
                   problemas.push(`travessão longo (—) encontrado em aria-label: ${el.getAttribute('aria-label')}`);
                 }
               }
-              if (grupo === 's' && /(?:5543)?99968-?4348/.test(texto)) {
+              if (grupo === 's' && reNumero.test(texto)) {
                 problemas.push('página de serviço expõe número de WhatsApp de recrutadores no texto');
               }
               const proibidos = [
@@ -335,6 +352,7 @@ try {
               rotasValidas: [...ROTAS_VALIDAS],
               rotasServicos: [...ROTAS_SERVICOS],
               modo: MODO,
+              numeroProjetos: NUMERO_PROJETOS,
             }
           );
 
@@ -402,7 +420,47 @@ try {
       await ctxPt.close();
     }
 
-    // 3. Movimento normal (saudação, Lenis, cortina, botão voltar) e modo sem JS (no Chromium)
+    // 3. Clique no e-mail: se dá para copiar, copia, avisa e não abre o programa de e-mail; se não dá, o mailto: segue.
+    // A área de transferência é de mentira e o mailto: é segurado aqui, para a conferência não mexer em nada desta máquina.
+    for (const copia of [true, false]) {
+      const ctxMail = await browser.newContext({ viewport: { width: 1525, height: 682 }, locale: 'pt-BR', reducedMotion: 'reduce' });
+      await ctxMail.addInitScript((copia) => {
+        const falsa = copia ? { writeText: async (t) => void (window.__copiou = t) } : undefined;
+        Object.defineProperty(Navigator.prototype, 'clipboard', { get: () => falsa, configurable: true });
+      }, copia);
+      const pMail = await ctxMail.newPage();
+      for (const rota of ['/', '/projetos/', '/en/projects/']) {
+        await pMail.goto(siteUrl + rota, { waitUntil: 'load' });
+        await pMail.evaluate(() =>
+          window.addEventListener('click', (e) => {
+            window.__segurou = e.defaultPrevented;
+            e.preventDefault();
+          })
+        );
+        await pMail.locator('.ce [data-mail]').first().click();
+        await pMail.waitForTimeout(120);
+        const st = await pMail.evaluate(() => {
+          const a = document.querySelector('.ce [data-mail]');
+          const av = document.querySelector('#aviso');
+          return {
+            href: a?.getAttribute('href') || '',
+            segurou: window.__segurou,
+            copiou: window.__copiou || '',
+            aviso: av?.classList.contains('on') ? av.textContent : '',
+            esperado: av?.dataset.copiado || '',
+          };
+        });
+        const ondeMail = copia ? 'e-mail' : 'e-mail-sem-copia';
+        if (!st.href.startsWith('mailto:')) registrar(nomeMotor, rota, ondeMail, `o e-mail não é um link mailto: (${st.href})`);
+        if (copia && st.copiou !== st.href.replace('mailto:', '')) registrar(nomeMotor, rota, ondeMail, `copiou "${st.copiou}"`);
+        if (copia && (!st.aviso || st.aviso !== st.esperado)) registrar(nomeMotor, rota, ondeMail, 'o aviso de e-mail copiado não apareceu');
+        if (copia && !st.segurou) registrar(nomeMotor, rota, ondeMail, 'copiou e também abriria o programa de e-mail');
+        if (!copia && st.segurou) registrar(nomeMotor, rota, ondeMail, 'sem poder copiar, o clique não abre o programa de e-mail');
+      }
+      await ctxMail.close();
+    }
+
+    // 4. Movimento normal (saudação, Lenis, cortina, botão voltar) e modo sem JS (no Chromium)
     if (nomeMotor === 'chromium') {
       const ctxMov = await browser.newContext({
         viewport: { width: 1525, height: 682 },
@@ -491,7 +549,7 @@ try {
     }
 
     await browser.close();
-    console.log(`${nomeMotor}: conferido (${ROTAS.length} rotas x ${TAMANHOS.length} tamanhos + i18n${nomeMotor === 'chromium' ? ' + movimento + sem-js' : ''})`);
+    console.log(`${nomeMotor}: conferido (${ROTAS.length} rotas x ${TAMANHOS.length} tamanhos + i18n + e-mail${nomeMotor === 'chromium' ? ' + movimento + sem-js' : ''})`);
   }
 } finally {
   localServer?.close();

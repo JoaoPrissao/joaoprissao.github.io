@@ -10,6 +10,10 @@
 // Precisa de @playwright/test, pixelmatch e pngjs. As peças do site têm que manter os ids e as classes do protótipo.
 // No protótipo as nove páginas estão no mesmo documento: toda peça é procurada só na página visível
 // (main:not([hidden])) ou fora de qualquer main (topo, menu, bola, botão fixo). No site, cada página é um documento.
+// Entre as peças achadas vale a primeira que está na tela: o menu do protótipo tem as listas de Serviços e de Projetos,
+// uma delas com display: none, e o site só escreve a da própria página.
+//
+// Saída: 0 igual, 1 reprovado, 2 não deu para comparar (protótipo alterado, site fora do ar ou erro do próprio comparador).
 //
 // O que ele confere, nas duas páginas lado a lado, no mesmo navegador:
 //   1. o protótipo não foi alterado (gabarito.json);
@@ -28,6 +32,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+const quebrou = e => { console.error('\nNÃO DEU PARA COMPARAR (não é aprovação nem reprovação):', e?.message || e); process.exit(2); };
+process.on('uncaughtException', quebrou); process.on('unhandledRejection', quebrou);
 
 const op = (n, padrao) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : padrao; };
 const PROTO = resolve(op('prototipo', process.env.PROTOTIPO || '')), SITE = op('site', 'http://localhost:4321').replace(/\/$/, ''), SAIDA = resolve(op('saida', 'comparacao'));
@@ -61,6 +68,7 @@ const achados = []; let total = 0, piorIgual = 0;
 const urls = p => [pathToFileURL(join(PROTO, 'index.html')).href + '#' + p, SITE + ROTAS[p]];
 const contexto = async (W, H, calmo, gravar) => {
   const c = await nav.newContext({ viewport: { width: W, height: H }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', reducedMotion: calmo ? 'reduce' : 'no-preference', isMobile: W < 900, hasTouch: W < 900, deviceScaleFactor: 1 });
+  await c.addInitScript(() => { window.__achar = s => { const m = [...document.querySelectorAll(`main:not([hidden]) ${s}`)], l = m.length ? m : [...document.querySelectorAll(s)].filter(e => !e.closest('main')); return l.find(e => e.getClientRects().length) || l[0]; }; });
   if (gravar) await c.addInitScript(() => { const o = Element.prototype.animate; Element.prototype.animate = function (k, t) { try { const l = JSON.parse(sessionStorage.getItem('__mov') || '[]'); l.push([t?.duration, t?.easing || 'linear', JSON.stringify(k)]); sessionStorage.setItem('__mov', JSON.stringify(l)); } catch {} return o.call(this, k, t); }; });
   return c;
 };
@@ -80,7 +88,7 @@ const foto = async (gs, pagina, W, H, nome) => {
   const arq = `${pagina}-${W}x${H}-${achados.length}.png`; writeFileSync(join(SAIDA, arq), PNG.sync.write(j)); achados.push({ pagina, tamanho: `${W}x${H}`, onde: nome, quanto: n.toFixed(2) + '% da tela', arq });
 };
 const palavras = g => g.evaluate(() => { const n = {}; for (const w of document.body.innerText.replace(/[\u200b\s]+/g, ' ').trim().split(' ')) n[w] = (n[w] || 0) + 1; return n; });
-const valores = g => g.evaluate(([ps, pr]) => { const achar = s => document.querySelector(`main:not([hidden]) ${s}`) || [...document.querySelectorAll(s)].find(e => !e.closest('main')); return ps.map(s => { const e = achar(s); if (!e) return null; const c = getComputedStyle(e); return pr.map(p => c.getPropertyValue(p)); }); }, [PECAS, PROPS]);
+const valores = g => g.evaluate(([ps, pr]) => { return ps.map(s => { const e = __achar(s); if (!e) return null; const c = getComputedStyle(e); return pr.map(p => c.getPropertyValue(p)); }); }, [PECAS, PROPS]);
 
 for (const [W, H] of TAMANHOS) {
   const fila = [...PAGINAS]; // três páginas por vez
@@ -93,8 +101,8 @@ for (const [W, H] of TAMANHOS) {
     if (dif.length) achados.push({ pagina: p, tamanho: `${W}x${H}`, onde: 'texto', quanto: dif.slice(0, 14).map(w => `"${w}" ${tx[0][w] || 0}x no protótipo e ${tx[1][w] || 0}x no site`).join('; ') });
     for (let y = 0; y < hs[0]; y += Math.round(H * .8)) { await rolar(gs, y); await foto(gs, p, W, H, `rolagem em ${y} px`); }
     for (const [q, nome, cliques, onde, meio] of ESTADOS.filter(e => e[0] === p)) {
-      for (const g of gs) { await g.evaluate(([s, m]) => { const achar = s => document.querySelector(`main:not([hidden]) ${s}`) || [...document.querySelectorAll(s)].find(e => !e.closest('main')); const e = s && achar(s); scrollTo(0, e ? e.getBoundingClientRect().top + scrollY - 20 : m ? innerHeight : 0); }, [onde, meio]); await g.waitForTimeout(260);
-        for (const s of cliques) { const ok = await g.evaluate(s => { const achar = s => document.querySelector(`main:not([hidden]) ${s}`) || [...document.querySelectorAll(s)].find(e => !e.closest('main')); const e = achar(s); if (e) e.click(); return !!e; }, s); if (!ok && g === gs[1]) achados.push({ pagina: p, tamanho: `${W}x${H}`, onde: nome, quanto: `não achei ${s} no site` }); await g.waitForTimeout(120); } await g.waitForTimeout(700); await pronta(g); }
+      for (const g of gs) { await g.evaluate(([s, m]) => { const e = s && __achar(s); scrollTo(0, e ? e.getBoundingClientRect().top + scrollY - 20 : m ? innerHeight : 0); }, [onde, meio]); await g.waitForTimeout(260);
+        for (const s of cliques) { const ok = await g.evaluate(s => { const e = __achar(s); if (e) e.click(); return !!e; }, s); if (!ok && g === gs[1]) achados.push({ pagina: p, tamanho: `${W}x${H}`, onde: nome, quanto: `não achei ${s} no site` }); await g.waitForTimeout(120); } await g.waitForTimeout(700); await pronta(g); }
       await foto(gs, p, W, H, nome); for (const g of gs) await g.keyboard.press('Escape'); await gs[0].waitForTimeout(300);
     }
     if (gs[1].erros.length) achados.push({ pagina: p, tamanho: `${W}x${H}`, onde: 'erro no console', quanto: [...new Set(gs[1].erros)].slice(0, 3).join(' | ') });
@@ -105,7 +113,8 @@ for (const [W, H] of TAMANHOS) {
 // saudação e cortina, com movimento: do Início para a Programação, e de Projetos para a Gerezin
 for (const [de, alvo] of [['inicio', '.nv nav a'], ['projetos', '#destaques a']]) {
   if (!PAGINAS.includes(de)) continue; const r = [];
-  for (const i of [0, 1]) { const c = await contexto(1525, 682, false, true), g = await abrir(c, urls(de)[i], !i); await g.waitForTimeout(3000); await g.locator(`main:not([hidden]) ${alvo}`).first().evaluate(e => e.click()); await g.waitForTimeout(3200); r.push(JSON.parse(await g.evaluate(() => sessionStorage.getItem('__mov') || '[]'))); await c.close(); }
+  for (const i of [0, 1]) { const c = await contexto(1525, 682, false, true), g = await abrir(c, urls(de)[i], !i); await g.waitForTimeout(3000); const ok = await g.evaluate(s => { const e = __achar(s); if (e) e.click(); return !!e; }, alvo); if (!ok && !i) throw new Error(`não achei ${alvo} no protótipo`); await g.waitForTimeout(ok ? 3200 : 0); r.push(ok ? JSON.parse(await g.evaluate(() => sessionStorage.getItem('__mov') || '[]')) : null); await c.close(); }
+  if (!r[1]) { achados.push({ pagina: de, tamanho: '1525x682', onde: 'tempos da saudação e da cortina', quanto: `não achei ${alvo} no site` }); continue; }
   const t = l => l.map(m => `${m[0]} ms, ${m[1]}`).join(' > '); if (t(r[0]) !== t(r[1])) achados.push({ pagina: de, tamanho: '1525x682', onde: 'tempos da saudação e da cortina', quanto: `protótipo: ${t(r[0])}. Site: ${t(r[1])}` });
 }
 await nav.close();
