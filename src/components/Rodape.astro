@@ -1,0 +1,73 @@
+---
+import { TOTAL_PROJETOS, WHATSAPP_SERVICOS, linkWhatsappServicos } from '../dados/contatos';
+import { ROTAS, caminho, textos, type Lang, type PaginaId } from '../i18n';
+import SeletorIdioma from './SeletorIdioma.astro';
+
+interface Props {
+  lang: Lang;
+  pagina: PaginaId;
+}
+
+const { lang, pagina } = Astro.props;
+const t = textos(lang);
+const grupo = ROTAS[pagina].grupo;
+const anoAtual = new Date().getFullYear();
+
+interface LinkRodape {
+  id: PaginaId;
+  hash?: string;
+  label: string;
+  contagem?: number;
+}
+
+const links: LinkRodape[] =
+  grupo === 's'
+    ? [
+        ...(pagina !== 'inicio' ? [{ id: 'inicio' as PaginaId, label: t.nav.inicio }] : []),
+        { id: 'programacao', label: t.nav.programacao },
+        { id: 'ingles', label: t.nav.ingles },
+        { id: 'video', label: t.nav.video },
+        { id: 'projetos', label: t.nav.projetos, contagem: TOTAL_PROJETOS },
+      ]
+    : [
+        { id: 'projetos', label: t.nav.projetos, contagem: TOTAL_PROJETOS },
+        { id: 'projetos', hash: 'pj-sobre', label: t.nav.sobre },
+        { id: 'projetos', hash: 'pj-exp', label: t.nav.experiencia },
+        { id: 'projetos', hash: 'pj-contato', label: t.nav.contato },
+      ];
+
+const hrefQueroSite = linkWhatsappServicos(t.rodape.zapQueroSite);
+const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<footer>
+  <div>
+    <small>{t.rodape.horaLocal}</small>
+    <span data-hora>00:00</span> GMT-3
+  </div>
+  <div style="grid-column:span 5">
+    <small>{grupo === 'p' ? t.rodape.nestaPagina : t.rodape.paginas}</small>
+    {links.map((l) => (
+      <a
+        href={caminho(l.id, lang, l.hash)}
+        aria-current={!l.hash && pagina === l.id ? 'page' : undefined}
+      >
+        {l.label}
+        {l.contagem !== undefined && <sup>{l.contagem}</sup>}
+      </a>
+    ))}
+  </div>
+  <div style="grid-column:span 2">
+    <small>{t.rodape.idioma}</small>
+    <SeletorIdioma lang={lang} pagina={pagina} />
+  </div>
+  <div style="grid-column:span 2">
+    <small>{t.rodape.versao}</small>
+    <span data-ano>{anoAtual}</span>
+  </div>
+  {grupo === 's' && (
+    <a class="qs" href={hrefQueroSite} {...externoZap}>
+      {t.rodape.queroSite}
+    </a>
+  )}
+</footer>

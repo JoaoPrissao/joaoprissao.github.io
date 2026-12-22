@@ -1,0 +1,62 @@
+---
+import { TOTAL_PROJETOS } from '../dados/contatos';
+import { ROTAS, caminho, textos, type Lang, type PaginaId } from '../i18n';
+import SeletorIdioma from './SeletorIdioma.astro';
+
+interface Props {
+  lang: Lang;
+  pagina: PaginaId;
+}
+
+const { lang, pagina } = Astro.props;
+const t = textos(lang);
+const grupo = ROTAS[pagina].grupo;
+const casa: PaginaId = grupo === 'p' ? 'projetos' : 'inicio';
+
+interface ItemNav {
+  id: PaginaId;
+  hash?: string;
+  label: string;
+  contagem?: number;
+}
+
+const itens: ItemNav[] =
+  grupo === 's'
+    ? [
+        { id: 'programacao', label: t.nav.programacao },
+        { id: 'ingles', label: t.nav.ingles },
+        { id: 'video', label: t.nav.video },
+        { id: 'projetos', label: t.nav.projetos, contagem: TOTAL_PROJETOS },
+      ]
+    : [
+        { id: 'projetos', label: t.nav.projetos, contagem: TOTAL_PROJETOS },
+        { id: 'projetos', hash: 'pj-sobre', label: t.nav.sobre },
+        { id: 'projetos', hash: 'pj-exp', label: t.nav.experiencia },
+        { id: 'projetos', hash: 'pj-contato', label: t.nav.contato },
+      ];
+---
+
+<header class="nv">
+  <a
+    class="lg"
+    href={caminho(casa, lang)}
+    aria-label={grupo === 'p' ? t.nav.ariaLogoProjetos : t.nav.ariaLogoServicos}
+  >
+    <svg viewBox="-60 -725 1330 950"><use href="#jvp" /></svg>
+  </a>
+  <nav aria-label={t.nav.ariaPaginas}>
+    {itens.map((item) => (
+      <a
+        href={caminho(item.id, lang, item.hash)}
+        aria-current={!item.hash && pagina === item.id ? 'page' : undefined}
+      >
+        <span class="rola">
+          <span>{item.label}</span>
+          <span aria-hidden="true">{item.label}</span>
+        </span>
+        {item.contagem !== undefined && <sup>{item.contagem}</sup>}
+      </a>
+    ))}
+  </nav>
+  <SeletorIdioma lang={lang} pagina={pagina} />
+</header>

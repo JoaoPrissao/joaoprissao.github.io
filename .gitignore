@@ -16,4 +16,8 @@ GEMINI.local.md
 .agent/
 .agents/
 .codex/
+.gemini/
+.vscode/
 comparacao/
+test-results/
+playwright-report/

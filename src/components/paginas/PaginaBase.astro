@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { textos, type Lang, type PaginaId } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  pagina: PaginaId;
+}
+
+const { lang, pagina } = Astro.props;
+const t = textos(lang);
+---
+
+<Base lang={lang} pagina={pagina}>
+  <section class="pg-base" data-tom="c">
+    <h1>{t.titulosH1[pagina]}</h1>
+  </section>
+</Base>

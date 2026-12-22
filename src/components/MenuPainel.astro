@@ -1,0 +1,96 @@
+---
+import {
+  EMAIL,
+  LINKEDIN_URL,
+  TOTAL_PROJETOS,
+  WHATSAPP_SERVICOS,
+  linkWhatsappServicos,
+} from '../dados/contatos';
+import { ROTAS, caminho, textos, type Lang, type PaginaId } from '../i18n';
+import SeletorIdioma from './SeletorIdioma.astro';
+
+interface Props {
+  lang: Lang;
+  pagina: PaginaId;
+}
+
+const { lang, pagina } = Astro.props;
+const t = textos(lang);
+const grupo = ROTAS[pagina].grupo;
+
+interface ItemMenu {
+  id: PaginaId;
+  hash?: string;
+  label: string;
+  icone: string;
+  contagem?: number;
+}
+
+const itens: ItemMenu[] =
+  grupo === 's'
+    ? [
+        { id: 'inicio', label: t.nav.inicio, icone: 'house' },
+        { id: 'programacao', label: t.nav.programacao, icone: 'code' },
+        { id: 'ingles', label: t.nav.ingles, icone: 'translate' },
+        { id: 'video', label: t.nav.video, icone: 'film-slate' },
+        { id: 'projetos', label: t.nav.projetos, icone: 'squares-four', contagem: TOTAL_PROJETOS },
+      ]
+    : [
+        { id: 'projetos', label: t.nav.projetos, icone: 'squares-four', contagem: TOTAL_PROJETOS },
+        { id: 'projetos', hash: 'pj-sobre', label: t.nav.sobre, icone: 'user' },
+        { id: 'projetos', hash: 'pj-exp', label: t.nav.experiencia, icone: 'briefcase' },
+        { id: 'projetos', hash: 'pj-contato', label: t.nav.contato, icone: 'chat-circle' },
+      ];
+
+const hrefZap = linkWhatsappServicos(t.contato.zapPadraoServicos);
+const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<button
+  class="mn"
+  id="menu"
+  type="button"
+  aria-label={t.nav.ariaAbrirMenu}
+  aria-expanded="false"
+  data-label-abrir={t.nav.ariaAbrirMenu}
+  data-label-fechar={t.nav.ariaFecharMenu}
+>
+  <i></i>
+  <i></i>
+</button>
+<div class="so2" id="sombra"></div>
+<aside class="pnl" id="painel" aria-label={t.nav.ariaMenu} data-lenis-prevent inert>
+  <small>{t.nav.navegacao}</small>
+  <ul class={`g-${grupo}`}>
+    {itens.map((item) => (
+      <li>
+        <a
+          href={caminho(item.id, lang, item.hash)}
+          aria-current={!item.hash && pagina === item.id ? 'page' : undefined}
+        >
+          <svg aria-hidden="true"><use href={`#i-${item.icone}`} /></svg>
+          <span>
+            {item.label}
+            {item.contagem !== undefined && <sup>{item.contagem}</sup>}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="pb">
+    <small>{t.nav.tituloContato}</small>
+    {grupo === 's' ? (
+      <a class="g-s" href={hrefZap} {...externoZap}>
+        <svg aria-hidden="true"><use href="#i-whatsapp-logo" /></svg>
+        {t.contato.whatsapp}
+      </a>
+    ) : (
+      <a class="g-p" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true"><use href="#i-linkedin-logo" /></svg>
+        {t.contato.linkedin}
+      </a>
+    )}
+    <a href={`mailto:${EMAIL}`} data-mail>{EMAIL}</a>
+    <SeletorIdioma lang={lang} pagina={pagina} />
+  </div>
+</aside>
