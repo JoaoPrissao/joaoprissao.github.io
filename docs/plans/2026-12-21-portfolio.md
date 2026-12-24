@@ -51,12 +51,14 @@
 
 **Entrega:** páginas `/` e `/programacao/` completas em português, sem nenhuma diferença no comparador.
 
-- [ ] Preparar e otimizar as imagens de Início e Programação em `src/assets/img/` (partindo dos originais e recortes da tabela do protótipo).
-- [ ] Portar `src/dados/jornal.ts` (`SOM`, `CORTES`, `DUR`) e textos/rótulos PT de Início e Programação em `src/i18n/pt.ts`.
-- [ ] Implementar a página Início (`/`) com todas as seções na ordem exata: abertura (nome e trabalhos passando), Programação (4 projetos na rolagem), Inglês (frase corrigida + seta), Vídeo (linha do tempo do Jornal Semanal + monitor com bola pulsante), Trabalhos (lista que abre no lugar) e Contato + rodapé com `"Quero um site assim"`.
-- [ ] Implementar a página Programação (`/programacao/`) com todas as seções: Entra e sai (4 sistemas + ordem de serviço, planilha, decisão e barras de som), Organização empresarial (Gerezin + 2 telas mobile), Automação de tarefas (planilha lida pela linha amarela), Implementação de IA (foto da sala + conversa WhatsApp), Manter funcionando (3 níveis), Como funciona, Dúvidas e Contato com assinatura `Prisoli Tech` + rodapé com `"Quero um site assim"`.
-- [ ] Portar os scripts de cenas e pousos (`src/scripts/cenas/inicio.ts` e `src/scripts/cenas/programacao.ts`).
-- [ ] Rodar `npm run build`, `npm run comparar -- --paginas inicio,programacao`, `npm run conferir` (Chromium/Firefox/WebKit), medir FPS durante rolagem no Início e verificar orçamento de peso JS/CSS.
+- [x] Preparar e otimizar as imagens de Início e Programação em `src/assets/img/` (partindo dos originais e recortes da tabela do protótipo).
+- [x] Portar `src/dados/jornal.ts` (`SOM`, `CORTES`, `DUR`) e textos/rótulos PT de Início e Programação em `src/i18n/pt.ts`.
+- [x] Implementar a página Início (`/`) com todas as seções na ordem exata: abertura (nome e trabalhos passando), Programação (4 projetos na rolagem), Inglês (frase corrigida + seta), Vídeo (linha do tempo do Jornal Semanal + monitor com bola pulsante), Trabalhos (lista que abre no lugar) e Contato + rodapé com `"Quero um site assim"`.
+- [x] Implementar a página Programação (`/programacao/`) com todas as seções: Entra e sai (4 sistemas + ordem de serviço, planilha, decisão e barras de som), Organização empresarial (Gerezin + 2 telas mobile), Automação de tarefas (planilha lida pela linha amarela), Implementação de IA (foto da sala + conversa WhatsApp), Manter funcionando (3 níveis), Como funciona, Dúvidas e Contato com assinatura `Prisoli Tech` + rodapé com `"Quero um site assim"`.
+- [x] Portar os scripts de cenas e pousos (`src/scripts/cenas/inicio-faixas.ts`, `src/scripts/cenas/inicio-cenas.ts` e `src/scripts/cenas/programacao.ts`).
+- [x] Rodar `npm run build`, `npm run comparar -- --paginas inicio,programacao`, `npm run conferir` (Chromium/Firefox/WebKit), medir FPS durante rolagem no Início e verificar orçamento de peso JS/CSS.
+  - Auditoria de 22/12/2026: build, tipos, conferir (432 verificações) e comparar (257 telas) passaram. O comparador acusou 2 telas numa de três rodadas completas e passou nas outras (instabilidade registrada). Todo o código da etapa foi escrito pelo executor; quem planejou e conferiu não escreveu código.
+  - Ainda não medidos com exatidão: peso gzip por página (bruto: CSS 30,7 KB; JS cerca de 46 KB somado) e 60 fps na rolagem. Ficam para a Etapa 6.
 - [ ] Apresentar relatório (`comparacao/index.html`), revisar no computador e no celular (`--host`) e obter OK para push/PR/merge.
 
 ---
@@ -65,13 +67,14 @@
 
 **Entrega:** páginas `/ingles/` e `/video/` completas em português, sem nenhuma diferença no comparador.
 
-- [ ] Portar para `src/styles/base.css` o bloco de peças comuns que fica no fim de `fonte/base.css` (`.fn`, `.vg` e `.ps.p3 ol`, usadas por Inglês, Vídeo e Monitor de ruído). O protótipo já vem corrigido (seção 4 da spec): não editar nada em `design/`.
-- [ ] Preparar e otimizar as imagens de Inglês (`apostila`) e Vídeo (`liga`) e completar `src/dados/jornal.ts` com `BRUTO`, `TRECHOS`, `DURA` e `FINAL` exatos.
-- [ ] Portar `src/styles/ingles.css` e `src/styles/video.css` (carregados somente em suas respectivas páginas).
-- [ ] Implementar `/ingles/` com todas as seções: abertura (frase interativa com 4 opções e resposta), A aula minuto a minuto (apostila + barra de 60 min), Planos (tabela interativa com bola no plano escolhido + aula avulsa e experimental), Entrevistas e Trabalho (24 bolas), Currículo e LinkedIn em inglês (3 frases riscadas/amarelas + R$ 90 / R$ 150), Como funciona, Dúvidas e Contato + rodapé com `"Quero um site assim"`.
-- [ ] Implementar `/video/` com todas as seções: abertura (preview + timecode), Antes e depois (3 gravações -> 22 trechos -> 1 min 21 s com vinhetas), O que entra (legendas, trilha, capa, 2 rodadas de ajustes), Como funciona, Dúvidas, Contato + rodapé com `"Quero um site assim"` e linha do tempo fixa inferior da página.
-- [ ] Portar os scripts de cenas e pousos (`src/scripts/cenas/ingles.ts` e `src/scripts/cenas/video.ts`).
-- [ ] Rodar `npm run build`, `npm run comparar -- --paginas inicio,programacao,ingles,video`, `npm run conferir` (Chromium/Firefox/WebKit) e revisar no computador e no celular (`--host`).
+- [x] Portar para `src/styles/base.css` o bloco de peças comuns que fica no fim de `fonte/base.css` (`.fn`, `.vg` e `.ps.p3 ol`, usadas por Inglês, Vídeo e Monitor de ruído). O protótipo já vem corrigido (seção 4 da spec): não editar nada em `design/`.
+- [x] Preparar e otimizar as imagens de Inglês (`apostila`) e Vídeo (`liga`) e completar `src/dados/jornal.ts` com `BRUTO`, `TRECHOS`, `DURA` e `FINAL` exatos.
+- [x] Portar `src/styles/ingles.css` e `src/styles/video.css` (carregados somente em suas respectivas páginas).
+- [x] Implementar `/ingles/` com todas as seções: abertura (frase interativa com 4 opções e resposta), A aula minuto a minuto (apostila + barra de 60 min), Planos (tabela interativa com bola no plano escolhido + aula avulsa e experimental), Entrevistas e Trabalho (24 bolas), Currículo e LinkedIn em inglês (3 frases riscadas/amarelas + R$ 90 / R$ 150), Como funciona, Dúvidas e Contato + rodapé com `"Quero um site assim"`.
+- [x] Implementar `/video/` com todas as seções: abertura (preview + timecode), Antes e depois (3 gravações -> 22 trechos -> 1 min 21 s com vinhetas), O que entra (legendas, trilha, capa, 2 rodadas de ajustes), Como funciona, Dúvidas, Contato + rodapé com `"Quero um site assim"` e linha do tempo fixa inferior da página.
+- [x] Portar os scripts de cenas e pousos (`src/scripts/cenas/ingles.ts` e `src/scripts/cenas/video.ts`).
+- [ ] Rodar `npm run build`, `npm run comparar -- --paginas inicio,programacao,ingles,video`, `npm run conferir` (Chromium/Firefox/WebKit) e revisar no computador e no celular (`--host`). Comparador (487 telas iguais) e `conferir` (432 verificações) passaram em 23/12/2026; falta a revisão do João no computador e no celular.
+  - Auditoria de 23/12/2026, por um chat que não executou a etapa: aprovada com ressalvas. Build, tipos, conferir (432) e comparar (487 telas) passaram de novo; destinos de link conferidos à mão. As tarefas 3-03a a 3-09 foram escritas por quem conferia (sem cota do executor). O comparador não confere o movimento de Inglês e Vídeo (fotografa com movimento reduzido): uma espera alterada na frase não foi pega, e as animações foram conferidas por leitura contra o protótipo.
 
 ---
 

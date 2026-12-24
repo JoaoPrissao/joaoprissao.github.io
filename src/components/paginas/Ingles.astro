@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/ingles.css';
+import { imagem } from '../../dados/imagens';
+import { ZAP_SERVICOS_ATIVO, linkWhatsappServicos } from '../../dados/contatos';
+import {
+  AULAS_POR_MODULO,
+  ETAPAS_AULA,
+  OPCOES_FRASE,
+  PLANOS,
+} from '../../dados/ingles';
+import { textos, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = textos(lang);
+const i = t.ingles;
+const externoZap = ZAP_SERVICOS_ATIVO ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const hrefAbre = linkWhatsappServicos(i.abre.zap);
+const hrefCurriculo = linkWhatsappServicos(i.curriculo.zap);
+const textoPrecoInicial = i.planos.textoPrecoSozinho.replace('{n}', String(PLANOS[0].aulas));
+const MODULOS = [0, 1, 2] as const;
+---
+
+<Base lang={lang} pagina="ingles">
+  <section class="iq" id="i-abre" data-tom="c">
+    <div class="iq1"><h1>{t.titulosH1.ingles}</h1><p class="pq">{i.abre.descricao}</p></div>
+    <p class="qf" id="frase" lang="en"><span class="l">I <span class="vao">&#8203;<span class="w"></span></span> at this</span> <span class="l">company since <span class="nq">2024<i class="pf"><span class="so">.</span></i></span></span></p>
+    <div class="qb">
+      <div class="qo" id="opcoes" lang="en" role="group" aria-label={i.abre.ariaOpcoes}>
+        {OPCOES_FRASE.map((o) => (
+          <button type="button" aria-pressed="false" data-op={o}><span>{o}</span></button>
+        ))}
+      </div>
+      <p class="qr" id="retorno" aria-live="polite" data-erro={i.abre.retornoErro} data-acerto={i.abre.retornoAcerto} set:html={i.abre.retornoInicial} />
+      <a class="bt" href={hrefAbre} data-zap={i.abre.zap} {...externoZap}><span set:html={i.abre.botao} /></a>
+    </div>
+  </section>
+
+  <section class="cu" id="i-aula" data-tom="c"><div class="ck">
+    <h2 class="rt">{i.aula.titulo}</h2>
+    <div class="fn" id="etapas">
+      {i.aula.etapas.map((e, n) => (
+        <div class={n === 0 ? 'on' : undefined}><b>{e.nome}</b><p class="le">{e.texto}</p></div>
+      ))}
+    </div>
+    <div class="ap" data-tom="e" data-cor="#EDEDEA"><img src={imagem('apostila').src} alt={t.alts.apostila} width="1000" height="3831" /></div>
+    <div class="h60" id="relogio">
+      {ETAPAS_AULA.map((e) => (
+        <i style={`flex:${e.minutos}`}>{e.minutos}<em>{i.aula.sufixoMinutos}</em></i>
+      ))}
+    </div>
+  </div></section>
+
+  <section class="pl2" id="i-planos" data-tom="c">
+    <div class="gp">
+      <div><h2 class="rt">{i.planos.titulo}</h2><p class="vg" aria-live="polite"><small>R$</small><span id="valor">{PLANOS[0].valores[0]}</span></p><p class="le" id="valtx" data-sozinho={i.planos.textoPrecoSozinho} data-grupo={i.planos.textoPrecoGrupo}>{textoPrecoInicial}</p></div>
+      <table class="tb" id="tabela">
+        <caption class="so">{i.planos.legendaTabela}</caption>
+        <thead><tr><th></th>{i.planos.jeitos.map((j) => <th scope="col">{j}</th>)}</tr></thead>
+        <tbody>
+          {PLANOS.map((p, a) => (
+            <tr>
+              <th scope="row"><b>{i.planos.nomes[a]}</b>{i.planos.aulasPorMes.replace('{n}', String(p.aulas))}</th>
+              {p.valores.map((v, j) => (
+                <td><button type="button" data-pl={`${a}${j}`} aria-pressed={a === 0 && j === 0 ? 'true' : 'false'} aria-label={i.planos.ariaPreco.replace('{plano}', i.planos.nomes[a]).replace('{jeito}', i.planos.jeitosAria[j]).replace('{valor}', String(v))}>{v}</button></td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="ex2"><p><b>{i.planos.avulsa.b}</b>{i.planos.avulsa.texto}</p><p><b>{i.planos.experimental.b}</b>{i.planos.experimental.texto}</p></div>
+  </section>
+
+  <section class="ent" id="i-prog" data-tom="c">
+    <h2 data-sobe>{i.programa.titulo}</h2>
+    <div class="s24" id="aulas24">
+      {MODULOS.map((m) => (
+        <div>{Array.from({ length: AULAS_POR_MODULO }, () => <i></i>)}<p>{i.programa.modulos[m]}</p></div>
+      ))}
+    </div>
+    <div class="ft"><p class="le">{i.programa.chamada}</p><p class="pq" set:html={i.programa.detalhe} /></div>
+  </section>
+
+  <section class="cvv" id="i-cv" data-tom="c">
+    <h2 data-sobe>{i.curriculo.titulo}</h2>
+    <div class="t3" id="traduz">
+      {i.curriculo.frases.map((f) => (
+        <div><span>{f[0]}</span><s lang="en"><em>{f[1]}</em></s><mark lang="en"><em>{f[2]}</em></mark></div>
+      ))}
+    </div>
+    <p class="pq">{i.curriculo.nota}</p>
+    <div class="pre">
+      {i.curriculo.precos.map((p) => (
+        <p><b><small>R$</small>{p.valor}</b>{p.rotulo}</p>
+      ))}
+      <p class="pq">{i.curriculo.texto}</p>
+      <a class="bt" href={hrefCurriculo} data-zap={i.curriculo.zap} {...externoZap}><span>{i.curriculo.botao}</span></a>
+    </div>
+  </section>
+
+  <section class="pc" id="i-como" data-tom="c">
+    <h2 class="rt">{i.como.titulo}</h2>
+    <div class="ps p3"><i class="tri"></i><ol>
+      {i.como.passos.map((passo) => <li>{passo}</li>)}
+    </ol></div>
+    <div class="gd2"><h2 class="rt">{i.duvidas.titulo}</h2>
+    <dl>
+      {i.duvidas.itens.map((item) => (
+        <div><dt>{item.pergunta}</dt><dd>{item.resposta}</dd></div>
+      ))}
+    </dl></div>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/cenas/ingles';
+</script>

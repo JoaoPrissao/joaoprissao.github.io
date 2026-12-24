@@ -1,0 +1,206 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TOTAL_PROJETOS } from '../../dados/contatos';
+import { imagem } from '../../dados/imagens';
+import {
+  FITA,
+  LISTA,
+  TELAS,
+  type DestinoFita,
+  type ProjetoDestaqueId,
+} from '../../dados/inicio';
+import { CORTES, DUR, barras } from '../../dados/jornal';
+import { ROTAS, textos, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = textos(lang);
+
+const VOLTAS = [0, 1] as const;
+const REPETICOES_NOME = [0, 1, 2, 3, 4] as const;
+const MARCAS_REGUA = Array.from({ length: 41 }, (_, i) => i * 2);
+
+function attrsDestinoFita(destino: DestinoFita): {
+  href: string;
+  'data-abre'?: ProjetoDestaqueId;
+  'data-vai'?: string;
+} {
+  if ('abre' in destino) {
+    return { href: '#s-trab', 'data-abre': destino.abre };
+  }
+  if ('vai' in destino) {
+    return { href: `#${destino.vai}`, 'data-vai': destino.vai };
+  }
+  return { href: `${ROTAS[destino.ir][lang]}#${destino.ponto}` };
+}
+
+// Na versão parcial a página do projeto não existe: a peça continua na tela, mas deixa de ser link.
+const Peca = __PARCIAL__ ? 'div' : 'a';
+function linkProjeto(href: string): Record<string, string> {
+  return __PARCIAL__ ? {} : { href, 'data-bola': t.bola.ver };
+}
+
+function formatarTempo(segundos: number): string {
+  return `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
+}
+---
+
+<Base lang={lang} pagina="inicio">
+  <section class="ab" id="abertura" data-tom="c">
+    <h1 class="so">{t.titulosH1.inicio}</h1>
+    <div class="mq n" aria-hidden="true" data-mq="1">
+      {REPETICOES_NOME.map(() => (
+        <><span>{t.titulosH1.inicio}</span><i></i></>
+      ))}
+    </div>
+    <div class="mq t" data-mq="-1" id="fita">
+      {VOLTAS.map((k) =>
+        FITA.map((item) =>
+          item.tipo === 'en' ? (
+            <a
+              class="cd ig"
+              href="#s-ing"
+              data-vai="s-ing"
+              data-bola={t.bola.ver}
+              lang="en"
+              tabindex={k === 1 ? -1 : undefined}
+              aria-hidden={k === 1 ? 'true' : undefined}
+            ><span>I <s>work</s> <mark>have worked</mark><br />here since 2024.</span></a>
+          ) : (
+            <a
+              class={`cd ${item.tipo}`}
+              {...attrsDestinoFita(item.destino)}
+              data-bola={t.bola.ver}
+              style={`--c:${item.cor};aspect-ratio:${item.proporcao}/21.5`}
+              tabindex={k === 1 ? -1 : undefined}
+              aria-hidden={k === 1 ? 'true' : undefined}
+            >{k === 1 ? (
+              <img src={imagem(item.img).src} alt="" />
+            ) : (
+              <img src={imagem(item.img).src} alt={t.alts[item.img]} />
+            )}</a>
+          ),
+        ),
+      )}
+    </div>
+    <div class="pe">
+      <p set:html={t.inicio.abertura.chamada} />
+      <p class="pq" set:html={t.inicio.abertura.alcance} />
+    </div>
+  </section>
+
+  <section class="cp" id="s-prog" data-tom="c">
+    <div class="ck">
+      <h2 data-sobe>{t.inicio.programacao.titulo}</h2>
+      <div class="lg1" id="lprog">
+        {TELAS.map((tela, i) => {
+          const info = t.inicio.programacao.telas[tela.id];
+          return (
+            <p class={i === 0 ? 'on' : undefined}>
+              <b>{info.titulo}</b>{info.resumo}<br />{info.detalhe}
+            </p>
+          );
+        })}
+      </div>
+      <div class="tela" id="telas">
+        {TELAS.map((tela) => (
+          <Peca
+            class="pl"
+            {...linkProjeto(ROTAS[tela.id][lang])}
+            style={`--c:${tela.cor}`}
+          ><img src={imagem(tela.id).src} alt={t.alts[tela.id]} /></Peca>
+        ))}
+      </div>
+      <a class="bt" href={ROTAS.programacao[lang]}><span>{t.inicio.programacao.botao}</span></a>
+    </div>
+  </section>
+
+  <section class="ci" id="s-ing" data-tom="c">
+    <div class="ck">
+      <h2 class="rt">{t.inicio.ingles.titulo}</h2>
+      <p class="fz" lang="en"><span class="l">I <s>work<i></i></s> <mark>have worked</mark></span><br /><span class="l">here <span>since</span> 2024<i class="pf"><span class="so">.</span></i></span></p>
+      <svg class="st" viewBox="0 0 300 160" aria-hidden="true"><path d="M8 150C40 96 96 92 148 104S262 92 286 14M286 14l-25 12M286 14l6 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" /></svg>
+      <p class="nt" set:html={t.inicio.ingles.nota} />
+      <div class="lg1 fim1"><p><b>{t.inicio.ingles.legendaTitulo}</b>{t.inicio.ingles.legendaTexto}</p></div>
+      <a class="bt" href={ROTAS.ingles[lang]}><span>{t.inicio.ingles.botao}</span></a>
+    </div>
+  </section>
+
+  <section class="cv" id="s-vid" data-tom="e">
+    <div class="bx">
+      <h2 class="rt">{t.inicio.video.titulo}</h2>
+      <div class="vm">
+        <div class="mon" aria-hidden="true"><img src={imagem('liga').src} alt="" width="540" height="960" /><i class="pu"></i></div>
+        <div class="tc" aria-hidden="true" data-tc><span>0</span><span class="p">:</span><span>0</span><span>0</span></div>
+        <div class="lg1"><p><b>{t.inicio.video.legendaTitulo}</b>{t.inicio.video.legendaTexto}</p></div>
+        <a class="bt cl" href={ROTAS.video[lang]}><span>{t.inicio.video.botao}</span></a>
+      </div>
+      <div class="tl" id="tempo" role="img" aria-label={t.inicio.video.ariaLinhaTempo}>
+        <div class="rg">
+          {MARCAS_REGUA.map((s) => (
+            <>
+              <i class={s % 10 === 0 ? 'g' : undefined} style={`left:${(s / DUR) * 100}%`}></i>
+              {s % 10 === 0 && <b style={`left:${(s / DUR) * 100}%`}>{formatarTempo(s)}</b>}
+            </>
+          ))}
+        </div>
+        <div class="cs">
+          {CORTES.map((c) =>
+            c.length === 3 ? (
+              <i style={`flex:${c[0]}`} set:html={barras(c[1], c[2], 0.44)} />
+            ) : (
+              <i style={`flex:${c[0]}`}></i>
+            ),
+          )}
+        </div>
+        <div class="ag"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tr" id="s-trab" data-tom="c">
+    <h2 class="rt">{t.inicio.trabalhos.titulo}</h2>
+    <div id="lista">
+      {LISTA.map((item, i) => {
+        const texto = t.inicio.trabalhos.itens[item.id];
+        return (
+          <div
+            class={i === 0 ? 'rw on' : 'rw'}
+            id={`t-${item.id}`}
+            style={`--c:${item.cor};--f:${item.corTexto}`}
+          >
+            <button class="rh" type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
+              <span>{texto.titulo}</span>
+              <span>{texto.papel}</span>
+              <span>{texto.ano}</span>
+            </button>
+            <div class="rp">
+              <Peca class="rq" {...linkProjeto(ROTAS[item.id][lang])}>
+                <p>{texto.resumo}</p>
+                <small>{texto.nota}</small>
+                <img
+                  src={imagem(item.img).src}
+                  alt=""
+                  class={item.img === 'wavelet' ? 'al' : undefined}
+                />
+              </Peca>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+    {!__PARCIAL__ && (
+      <div class="td">
+        <a class="bt gd" href={ROTAS.projetos[lang]}><span><Fragment set:html={t.inicio.trabalhos.botao} /><sup>{TOTAL_PROJETOS}</sup></span></a>
+      </div>
+    )}
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/cenas/inicio-faixas';
+  import '../../scripts/cenas/inicio-cenas';
+</script>

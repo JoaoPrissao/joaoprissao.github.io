@@ -6,9 +6,10 @@ import SeletorIdioma from './SeletorIdioma.astro';
 interface Props {
   lang: Lang;
   pagina: PaginaId;
+  claro?: boolean;
 }
 
-const { lang, pagina } = Astro.props;
+const { lang, pagina, claro = false } = Astro.props;
 const t = textos(lang);
 const grupo = ROTAS[pagina].grupo;
 const casa: PaginaId = grupo === 'p' ? 'projetos' : 'inicio';
@@ -26,7 +27,9 @@ const itens: ItemNav[] =
         { id: 'programacao', label: t.nav.programacao },
         { id: 'ingles', label: t.nav.ingles },
         { id: 'video', label: t.nav.video },
-        { id: 'projetos', label: t.nav.projetos, contagem: TOTAL_PROJETOS },
+        ...(__PARCIAL__
+          ? []
+          : [{ id: 'projetos' as PaginaId, label: t.nav.projetos, contagem: TOTAL_PROJETOS }]),
       ]
     : [
         { id: 'projetos', label: t.nav.projetos, contagem: TOTAL_PROJETOS },
@@ -36,7 +39,7 @@ const itens: ItemNav[] =
       ];
 ---
 
-<header class="nv">
+<header class:list={['nv', { claro }]}>
   <a
     class="lg"
     href={caminho(casa, lang)}
@@ -58,5 +61,5 @@ const itens: ItemNav[] =
       </a>
     ))}
   </nav>
-  <SeletorIdioma lang={lang} pagina={pagina} />
+  {!__PARCIAL__ && <SeletorIdioma lang={lang} pagina={pagina} />}
 </header>
