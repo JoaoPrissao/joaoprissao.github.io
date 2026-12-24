@@ -3,7 +3,7 @@ import {
   EMAIL,
   GITHUB_URL,
   LINKEDIN_URL,
-  WHATSAPP_SERVICOS,
+  ZAP_SERVICOS_ATIVO,
   linkWhatsappProjetos,
   linkWhatsappServicos,
 } from '../dados/contatos';
@@ -40,7 +40,7 @@ const INDICE_ONDA: Partial<Record<PaginaId, number>> = {
 const idSecao = ID_CONTATO[pagina];
 const indiceOnda = INDICE_ONDA[pagina];
 const hrefZapServico = cfg.zap ? linkWhatsappServicos(cfg.zap) : '#whatsapp';
-const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const externoZap = ZAP_SERVICOS_ATIVO ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 const dOnda = traco(1, 60);
 ---
 

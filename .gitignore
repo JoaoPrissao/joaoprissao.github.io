@@ -1,5 +1,6 @@
 # Build e cache
 dist/
+dist-publicacao/
 .astro/
 node_modules/
 npm-debug.log*

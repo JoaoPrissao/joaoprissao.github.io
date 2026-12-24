@@ -3,7 +3,7 @@ import {
   EMAIL,
   LINKEDIN_URL,
   TOTAL_PROJETOS,
-  WHATSAPP_SERVICOS,
+  ZAP_SERVICOS_ATIVO,
   linkWhatsappServicos,
 } from '../dados/contatos';
 import { ROTAS, caminho, textos, type Lang, type PaginaId } from '../i18n';
@@ -33,7 +33,16 @@ const itens: ItemMenu[] =
         { id: 'programacao', label: t.nav.programacao, icone: 'code' },
         { id: 'ingles', label: t.nav.ingles, icone: 'translate' },
         { id: 'video', label: t.nav.video, icone: 'film-slate' },
-        { id: 'projetos', label: t.nav.projetos, icone: 'squares-four', contagem: TOTAL_PROJETOS },
+        ...(__PARCIAL__
+          ? []
+          : [
+              {
+                id: 'projetos' as PaginaId,
+                label: t.nav.projetos,
+                icone: 'squares-four',
+                contagem: TOTAL_PROJETOS,
+              },
+            ]),
       ]
     : [
         { id: 'projetos', label: t.nav.projetos, icone: 'squares-four', contagem: TOTAL_PROJETOS },
@@ -43,7 +52,7 @@ const itens: ItemMenu[] =
       ];
 
 const hrefZap = linkWhatsappServicos(t.contato.zapPadraoServicos);
-const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const externoZap = ZAP_SERVICOS_ATIVO ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
 <button
@@ -91,6 +100,6 @@ const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener norefe
       </a>
     )}
     <a href={`mailto:${EMAIL}`} data-mail>{EMAIL}</a>
-    <SeletorIdioma lang={lang} pagina={pagina} />
+    {!__PARCIAL__ && <SeletorIdioma lang={lang} pagina={pagina} />}
   </div>
 </aside>

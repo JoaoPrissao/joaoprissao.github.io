@@ -1,5 +1,5 @@
 ---
-import { TOTAL_PROJETOS, WHATSAPP_SERVICOS, linkWhatsappServicos } from '../dados/contatos';
+import { TOTAL_PROJETOS, ZAP_SERVICOS_ATIVO, linkWhatsappServicos } from '../dados/contatos';
 import { ROTAS, caminho, textos, type Lang, type PaginaId } from '../i18n';
 import SeletorIdioma from './SeletorIdioma.astro';
 
@@ -27,7 +27,9 @@ const links: LinkRodape[] =
         { id: 'programacao', label: t.nav.programacao },
         { id: 'ingles', label: t.nav.ingles },
         { id: 'video', label: t.nav.video },
-        { id: 'projetos', label: t.nav.projetos, contagem: TOTAL_PROJETOS },
+        ...(__PARCIAL__
+          ? []
+          : [{ id: 'projetos' as PaginaId, label: t.nav.projetos, contagem: TOTAL_PROJETOS }]),
       ]
     : [
         { id: 'projetos', label: t.nav.projetos, contagem: TOTAL_PROJETOS },
@@ -37,7 +39,7 @@ const links: LinkRodape[] =
       ];
 
 const hrefQueroSite = linkWhatsappServicos(t.rodape.zapQueroSite);
-const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const externoZap = ZAP_SERVICOS_ATIVO ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
 <footer>
@@ -45,7 +47,7 @@ const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener norefe
     <small>{t.rodape.horaLocal}</small>
     <span data-hora>00:00</span> GMT-3
   </div>
-  <div style="grid-column:span 5">
+  <div style={`grid-column:span ${__PARCIAL__ ? 7 : 5}`}>
     <small>{grupo === 'p' ? t.rodape.nestaPagina : t.rodape.paginas}</small>
     {links.map((l) => (
       <a
@@ -57,10 +59,12 @@ const externoZap = WHATSAPP_SERVICOS ? { target: '_blank', rel: 'noopener norefe
       </a>
     ))}
   </div>
-  <div style="grid-column:span 2">
-    <small>{t.rodape.idioma}</small>
-    <SeletorIdioma lang={lang} pagina={pagina} />
-  </div>
+  {!__PARCIAL__ && (
+    <div style="grid-column:span 2">
+      <small>{t.rodape.idioma}</small>
+      <SeletorIdioma lang={lang} pagina={pagina} />
+    </div>
+  )}
   <div style="grid-column:span 2">
     <small>{t.rodape.versao}</small>
     <span data-ano>{anoAtual}</span>

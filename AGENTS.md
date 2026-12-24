@@ -98,7 +98,7 @@ src/
 - `npm run dev` — servidor de desenvolvimento (use `-- --host` para testar no celular na rede local).
 - `npm run build` — build estático em `dist/`.
 - `npm run preview` — serve o build estático localmente.
-- `npm run build`, depois `npm run preview` e então `npm run comparar -- --prototipo "<caminho-prototipo>" --site http://localhost:4321`: executa o comparador oficial contra o protótipo (suporta `--paginas` e `--tamanhos`). Compare sempre o build servido pelo `astro preview`, nunca o `npm run dev`: no modo dev o Astro mostra a barra de ferramentas dele e carrega os estilos de outro jeito.
+- `npm run build`, depois `npm run preview` e então `npm run comparar -- --prototipo "<caminho-prototipo>" --site http://localhost:4321`: executa o comparador oficial contra o protótipo (suporta `--paginas`, `--tamanhos` e `--secao`, que confere uma seção só enquanto o resto da página não existe). Compare sempre o build servido pelo `astro preview`, nunca o `npm run dev`: no modo dev o Astro mostra a barra de ferramentas dele e carrega os estilos de outro jeito.
 - `npm run conferir` — audita as rotas nos 8 viewports (`1525x682`, `1440x900`, `1920x953`, `1211x757`, `1024x768`, `820x1180`, `390x844`, `360x740`) em Chromium, Firefox e WebKit (`-- --site <url>`; sem ele, serve a pasta `dist/` sozinho, então rode `npm run build` antes; `-- --modo publicacao` exige WhatsApp de serviços preenchido).
 
 ---

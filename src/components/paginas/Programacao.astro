@@ -1,0 +1,228 @@
+---
+import Base from '../../layouts/Base.astro';
+import { imagem } from '../../dados/imagens';
+import { ENTRA, SOM_ENTRA } from '../../dados/inicio';
+import {
+  COLUNAS_PLANILHA,
+  PLANILHA_CABECALHO,
+  PLANILHA_LINHAS,
+} from '../../dados/programacao';
+import { ROTAS, textos, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = textos(lang);
+const p = t.programacao;
+
+const itensOrg: readonly { readonly icone: string; readonly texto: string }[] = [
+  { icone: 'kanban', texto: p.org.itens[0] },
+  { icone: 'browser', texto: p.org.itens[1] },
+];
+
+const itensAuto: readonly { readonly icone: string; readonly texto: string }[] = [
+  { icone: 'file-text', texto: p.auto.itens[0] },
+  { icone: 'repeat', texto: p.auto.itens[1] },
+  { icone: 'chart-bar', texto: p.auto.itens[2] },
+];
+---
+
+<Base lang={lang} pagina="programacao">
+  <section class="es" id="p-abre" data-tom="c">
+    <h1>{t.titulosH1.programacao}<small>{p.abre.assinatura}</small></h1>
+    <div class="gr">
+      <div class="en" id="entra">
+        {ENTRA.map((item, i) => {
+          const on = i === 0 ? 'on ' : '';
+          if (item.chave === 'gerezin') {
+            return (
+              <div class={`${on}pp`}>
+                <h3>{p.abre.ordemServico.titulo}</h3>
+                {p.abre.ordemServico.campos.map((campo) => (
+                  <p><span>{campo.rotulo}</span><span>{campo.valor}</span></p>
+                ))}
+                <svg viewBox="0 0 120 34" style="fill:none" stroke="#121212" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 24c9-18 14-20 15-13s-8 17-3 17 12-16 15-16-4 15 1 14 8-13 12-13-1 12 3 12 10-19 15-22-9 24-4 23 12-12 17-12 0 10 5 10 14-9 34-13" /></svg>
+              </div>
+            );
+          }
+          if (item.chave === 'nextm') {
+            return (
+              <div class={`${on}xl2`}>
+                {p.abre.miniPlanilha.map((linha) => (
+                  <p>{linha.map((cel) => (
+                    <span class={cel.destaque ? 'gf' : undefined}>{cel.texto}</span>
+                  ))}</p>
+                ))}
+              </div>
+            );
+          }
+          if (item.chave === 'grifo') {
+            return <div class={`${on}jz`}>{p.abre.decisaoJudicial}</div>;
+          }
+          return (
+            <div class={`${on}som`}>
+              {SOM_ENTRA.map((h) => (
+                <u style={`height:${h}%`}></u>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <div class="sa" id="sai">
+        {ENTRA.map((item, i) => (
+          <div class={i === 0 ? 'on' : undefined} style={`--c:${item.cor}`}><img src={imagem(item.img).src} alt="" /></div>
+        ))}
+      </div>
+      <button class="nb sx" type="button" id="troca" data-ninho="seta" aria-label={p.abre.ariaProximo}></button>
+      <div class="lx" id="lentra">
+        {ENTRA.map((item, i) => (
+          <span class={i === 0 ? 'on' : undefined}><b>{p.abre.placaEntra}</b>{p.abre.sistemas[item.chave].entra}</span>
+        ))}
+      </div>
+      <div class="lx" id="lsai">
+        {ENTRA.map((item, i) => {
+          const sistema = p.abre.sistemas[item.chave];
+          return (
+            <span class={i === 0 ? 'on' : undefined}><b>{p.abre.placaSai}</b>{sistema.sai} <small>{sistema.legenda}</small></span>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="po" id="p-org" data-tom="e" data-cor="#0B6BB0">
+    <h2 data-sobe>{p.org.titulo}</h2>
+    <div class="px">
+      <img
+        class="g1"
+        src={imagem('gerezin').src}
+        alt={t.alts.gerezin}
+        width="1600"
+        height="1000"
+        {...(__PARCIAL__ ? {} : { 'data-bola': t.bola.ver, 'data-href': ROTAS.gerezin[lang] })}
+      />
+      <img
+        class="g2"
+        src={imagem('gerezin-cel').src}
+        alt={t.alts['gerezin-cel']}
+        width="414"
+        height="896"
+      />
+      <img
+        class="g3"
+        src={imagem('gerezin-cel-escuro').src}
+        alt={t.alts['gerezin-cel-escuro']}
+        width="414"
+        height="896"
+      />
+    </div>
+    <div class="ft">
+      <p class="le">{p.org.chamada}</p>
+      <p class="pq" set:html={p.org.detalhe} />
+      <ul class="it">
+        {itensOrg.map((item) => (
+          <li><svg><use href={`#i-${item.icone}`} /></svg>{item.texto}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pa" id="p-auto" data-tom="c">
+    <h2 data-sobe>{p.auto.titulo}</h2>
+    <div class="sc" id="leitura" role="img" aria-label={p.auto.ariaLeitura}>
+      <div class="xl">
+        <p>{COLUNAS_PLANILHA.map((c) => <span>{c}</span>)}</p>
+        <p>{PLANILHA_CABECALHO.map((c) => <span>{c}</span>)}</p>
+        {PLANILHA_LINHAS.map((linha) => (
+          <p>{linha.map((c) => <span>{c}</span>)}</p>
+        ))}
+      </div>
+      <div class="fi">
+        <img src={imagem('nextm-painel').src} alt="" width="1035" height="870" />
+      </div>
+      <i class="ln"></i>
+    </div>
+    <div class="ft">
+      <p class="le">{p.auto.chamada}</p>
+      <p class="pq" set:html={p.auto.detalhe} />
+      <ul class="it">
+        {itensAuto.map((item) => (
+          <li><svg><use href={`#i-${item.icone}`} /></svg>{item.texto}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pi" id="p-ia" data-tom="c">
+    <h2 data-sobe>{p.ia.titulo}</h2>
+    <div class="fo" id="sala" data-tom="c">
+      <i class="baixo" data-tom="e" data-cor="#EDEDEA"></i>
+      <div class="ph">
+        <img src={imagem('sala').src} alt={t.alts.sala} width="1800" height="1013" />
+      </div>
+    </div>
+    <div class="ft">
+      <p class="le">{p.ia.chamada}</p>
+      <p class="pq">{p.ia.detalhe}</p>
+      <ul class="it">
+        {p.ia.itens.map((texto) => (
+          <li><svg><use href="#i-presentation" /></svg>{texto}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pw" id="p-zap" data-tom="c">
+    <div class="ch" id="chat" aria-label={p.zap.ariaChat}>
+      {p.zap.falas.map((fala) => (
+        <p class={fala.quem === 'ia' ? 'ia' : undefined}><small>{fala.rotulo}</small>{fala.texto}</p>
+      ))}
+      <p class="pas"><mark>{p.zap.avisoFinal}</mark></p>
+    </div>
+    <div class="ft um">
+      <p class="le">{p.zap.chamada}</p>
+      <p class="pq" set:html={p.zap.detalhe} />
+      <ul class="it">
+        {p.zap.itens.map((texto) => (
+          <li><svg><use href="#i-whatsapp-logo" /></svg>{texto}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pm" id="p-man" data-tom="c">
+    <h2 data-sobe>{p.manter.titulo}</h2>
+    <ol class="nvs">
+      {p.manter.niveis.map((item) => (
+        <li><span>{item.nivel}</span><p set:html={item.descricao} /></li>
+      ))}
+    </ol>
+    <p class="pq">{p.manter.nota}</p>
+  </section>
+
+  <section class="pc" id="p-como" data-tom="c">
+    <h2 class="rt">{p.como.titulo}</h2>
+    <div class="ps" id="passos">
+      <i class="tri"></i>
+      <ol>
+        {p.como.passos.map((passo) => (
+          <li>{passo}</li>
+        ))}
+      </ol>
+    </div>
+    <div class="gd2">
+      <h2 class="rt">{p.duvidas.titulo}</h2>
+      <dl>
+        {p.duvidas.itens.map((item) => (
+          <div><dt>{item.pergunta}</dt><dd>{item.resposta}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/cenas/programacao';
+</script>

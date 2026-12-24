@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/video.css';
+import Contato from '../Contato.astro';
+import Topo from '../Topo.astro';
+import { ZAP_SERVICOS_ATIVO, linkWhatsappServicos } from '../../dados/contatos';
+import { imagem } from '../../dados/imagens';
+import { ALTURAS_TRILHA, PARTES_VIDEO, segmentosMontagem } from '../../dados/video';
+import { TRECHOS } from '../../dados/jornal';
+import { textos, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = textos(lang);
+const v = t.video;
+const externoZap = ZAP_SERVICOS_ATIVO ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const hrefAbre = linkWhatsappServicos(v.abre.zap);
+const segmentos = segmentosMontagem();
+const saidas = Array.from({ length: TRECHOS.length + 3 });
+---
+
+<Base lang={lang} pagina="video" cabecalhoNoSlot incluirContato={false}>
+  <Topo lang={lang} pagina="video" claro />
+
+  <section class="va" id="v-abre" data-tom="e">
+    <div class="va1"><h1>{t.titulosH1.video}</h1><div class="va2"><div><p class="le">{v.abre.chamada}</p><p class="pq">{v.abre.detalhe}</p></div><a class="bt cl" href={hrefAbre} data-zap={v.abre.zap} {...externoZap}><span set:html={v.abre.botao} /></a></div></div>
+    <div class="qd">
+      <figure><div class="mon" id="abre"><img src={imagem('liga').src} alt={t.alts.liga} width="540" height="960" /><i class="pu"></i></div><figcaption>{v.abre.legenda} <b id="tcv">0:00</b></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="vb" id="v-antes" data-tom="e"><div class="ck">
+    <h2 class="rt">{v.antes.titulo}</h2>
+    <div class="fn" id="fases">
+      {v.antes.fases.map((fase, n) => (
+        <div class={n === 0 ? 'on' : undefined}><b>{fase.b}</b><p class="le">{fase.texto}</p></div>
+      ))}
+    </div>
+    <div class="mon pv" id="previa" aria-hidden="true"><img src={imagem('liga').src} alt="" width="540" height="960" /><i class="pu"></i></div>
+    <div class="mt" id="montagem" role="img" aria-label={v.antes.ariaMontagem}>
+      <b class="cab"></b>
+      {segmentos.map((s) => (
+        <i class="sg"><svg viewBox={`0 0 ${s.n} 100`} preserveAspectRatio="none"><path d={s.d} stroke="currentColor" stroke-width=".42" /></svg></i>
+      ))}
+      {saidas.map(() => <u class="sai"></u>)}
+      <i class="vi3">{v.antes.vinheta}</i><i class="vi3"></i>
+    </div>
+  </div></section>
+
+  <section class="vc" id="v-entra" data-tom="e">
+    <h2 data-sobe>{v.entra.titulo}</h2>
+    <div class="q4">
+      <figure><div class="q-leg" id="legenda">{v.entra.legenda.map((linha) => (
+        <p>{linha.map((palavra, n) => (<Fragment>{n > 0 ? ' ' : ''}<span>{palavra}</span></Fragment>))}</p>
+      ))}</div><figcaption>{v.entra.figuras[0]}</figcaption></figure>
+      <figure><div class="q-som" id="trilha">{ALTURAS_TRILHA.map((h) => <u style={`height:${h}%`}></u>)}</div><figcaption>{v.entra.figuras[1]}</figcaption></figure>
+      <figure><div class="q-capa"><i></i><i></i><i></i><i></i><i class="cp1">{v.entra.capa}</i><i></i><i></i><i></i><i></i></div><figcaption>{v.entra.figuras[2]}</figcaption></figure>
+      <figure><div class="q-aj">{v.entra.ajustes.map((a) => (
+        <Fragment><p><small>{a.tempo}</small>{a.pedido}</p><p class="eu">{a.resposta}</p></Fragment>
+      ))}</div><figcaption>{v.entra.figuras[3]}</figcaption></figure>
+    </div>
+    <div class="ft"><p class="le">{v.entra.chamada}</p><p class="pq">{v.entra.detalhe}</p></div>
+  </section>
+
+  <section class="pc" id="v-como" data-tom="c">
+    <h2 class="rt">{v.como.titulo}</h2>
+    <div class="ps p3"><i class="tri"></i><ol>
+      {v.como.passos.map((passo) => <li>{passo}</li>)}
+    </ol></div>
+    <div class="gd2"><h2 class="rt">{v.duvidas.titulo}</h2>
+    <dl>
+      {v.duvidas.itens.map((item) => (
+        <div><dt>{item.pergunta}</dt><dd>{item.resposta}</dd></div>
+      ))}
+    </dl></div>
+  </section>
+
+  <Contato lang={lang} pagina="video" />
+
+  <nav class="lt" id="linha" aria-label={v.linha.ariaLinha}>
+    <div>{PARTES_VIDEO.map((id, n) => (
+      <button type="button" data-vai={id}>{v.linha.partes[n]}</button>
+    ))}<i class="ag"></i></div>
+  </nav>
+</Base>
+
+<script>
+  import '../../scripts/cenas/video';
+</script>
