@@ -204,7 +204,7 @@ export interface EixoCarreira {
 }
 
 // Posições, em % do eixo, do "Hoje", dos anos e das barras da Experiência. O "Hoje" é a data de `agora`
-// no fuso de São Paulo, em fração de ano (mês + dia/dias do mês, sobre 12).
+// no fuso de São Paulo, em fração de ano (mês + fração do mês, sobre 12).
 export function eixoCarreira(agora: Date): EixoCarreira {
   const partes = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Sao_Paulo',
@@ -217,7 +217,8 @@ export function eixoCarreira(agora: Date): EixoCarreira {
   const mes0 = campo('month') - 1;
   const dia = campo('day');
   const diasNoMes = new Date(Date.UTC(ano, mes0 + 1, 0)).getUTCDate();
-  const hoje = ano + (mes0 + dia / diasNoMes) / 12;
+  // O dia 1 conta 0 e o último dia do mês conta 1: em 19/12 dá 0,6, o 11,6/12 que o protótipo escreve à mão.
+  const hoje = ano + (mes0 + (dia - 1) / (diasNoMes - 1)) / 12;
   const A1 = ano + 1;
   const px = (a: number): number => ((a - A0) / (A1 - A0)) * 100;
   return {

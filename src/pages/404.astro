@@ -3,9 +3,18 @@ import '../styles/base.css';
 import SvgDefs from '../components/SvgDefs.astro';
 import { textos } from '../i18n';
 
-// Uma 404 só, em português, sem JavaScript. A versão inglesa entra na Etapa 5.
+// O GitHub Pages serve uma 404 só. Ela nasce em português e funciona sem JavaScript;
+// quando o inglês está no ar, um script curto a troca para inglês nos endereços /en/.
 const t = textos('pt');
 const erro = t.seo.erro404;
+const en = textos('en');
+const ingles = {
+  lang: en.htmlLang,
+  titulo: en.seo.erro404.titulo,
+  botao: en.seo.erro404.botao,
+  aria: en.nav.ariaLogoServicos,
+  raiz: '/en/',
+};
 ---
 
 <!DOCTYPE html>
@@ -31,5 +40,23 @@ const erro = t.seo.erro404;
         <a class="bt" href="/" style="margin-top:3vw"><span>{erro.botao}</span></a>
       </section>
     </main>
+    {
+      !__PARCIAL__ && (
+        <script is:inline define:vars={{ ingles }}>
+          try {
+            if (/^\/en(\/|$)/.test(location.pathname)) {
+              document.documentElement.lang = ingles.lang;
+              document.title = ingles.titulo;
+              document.querySelector('h1').textContent = ingles.titulo;
+              document.querySelector('.bt span').textContent = ingles.botao;
+              var logo = document.querySelector('.lg');
+              logo.setAttribute('aria-label', ingles.aria);
+              logo.setAttribute('href', ingles.raiz);
+              document.querySelector('.bt').setAttribute('href', ingles.raiz);
+            }
+          } catch (e) {}
+        </script>
+      )
+    }
   </body>
 </html>

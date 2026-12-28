@@ -56,7 +56,7 @@ export const EN: TextosIdioma = {
     gerezin: 'Gerezin CRM',
     nextm: 'NexTM',
     grifo: 'Grifo Lab',
-    monitor: 'Noise monitor and hearing protection',
+    monitor: 'Noise and hearing protection monitor',
   },
   nav: {
     inicio: 'Home',
@@ -464,7 +464,7 @@ export const EN: TextosIdioma = {
       nomes: ['Once a week', 'Twice a week'],
       aulasPorMes: '{n} lessons a month',
       textoPrecoSozinho: 'per month. {n} lessons, 60 minutes each.',
-      textoPrecoGrupo: 'per month, for each student.',
+      textoPrecoGrupo: 'per month, for each student. {n} lessons, 60 minutes each.',
       ariaPreco: '{plano}, {jeito}: R${valor} per month',
       avulsa: { b: 'Single lesson', texto: 'One-on-one only: R$40.' },
       experimental: { b: 'Trial lesson', texto: 'Free, 30 minutes, with a placement test.' },

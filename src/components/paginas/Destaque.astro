@@ -1,0 +1,155 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/projetos.css';
+import Topo from '../Topo.astro';
+import { imagem } from '../../dados/imagens';
+import type { ProjetoDestaqueId } from '../../dados/inicio';
+import { CASO, CASOS, CURVA_VALORES, PASSOS_GEREZIN, QUADROS } from '../../dados/projetos';
+import { caminho, textos, type Lang } from '../../i18n';
+import { textosProjetos } from '../../i18n/projetos';
+import type { SecaoChave } from '../../i18n/projetos';
+
+interface Props {
+  lang: Lang;
+  id: ProjetoDestaqueId;
+}
+
+const { lang, id } = Astro.props;
+const t = textos(lang);
+const d = textosProjetos(lang).destaques;
+const c = CASO[id];
+const tx = d.casos[id];
+const h1 = t.titulosH1[id];
+const proximoId = CASOS[(CASOS.indexOf(id) + 1) % CASOS.length]!;
+const proximo = CASO[proximoId];
+const tom = (cor: string) => (cor === '#fff' ? 'e' : 'c');
+const estilo = (caso: typeof c) => `--c:${caso.cor};--f:${caso.corTexto}`;
+
+// Depois da seção com esta chave vem a imagem de "fim" (o meio do destaque).
+const MEIO: Record<ProjetoDestaqueId, SecaoChave> = {
+  gerezin: 'solucao',
+  nextm: 'solucao',
+  grifo: 'produto',
+  monitor: 'problema',
+};
+// Peça extra que acompanha uma seção: nextm em "Meu papel", grifo em "Resultados", monitor em "Como funciona".
+const EXTRA: Record<ProjetoDestaqueId, SecaoChave | null> = {
+  gerezin: null,
+  nextm: 'papel',
+  grifo: 'resultados',
+  monitor: 'comoFunciona',
+};
+// No Gerezin e no Grifo Lab a peça extra vem antes do texto; nos outros, depois.
+const ANTES = id === 'gerezin' || id === 'grifo';
+
+// Lista longa ou numerada ganha a classe `lin`.
+const eLinha = (html: string) => /<ol>|<ul>(<li>.*?<\/li>){3}/.test(html);
+
+const secoes = tx.secoes.map((s) => ({
+  ...s,
+  fim: s.chave === 'aprendi',
+  numeros: s.chave === 'numeros',
+  caminho: id === 'gerezin' && s.chave === 'solucao',
+  extra: EXTRA[id] === s.chave,
+  meio: MEIO[id] === s.chave,
+  lin: s.chave !== 'numeros' && eLinha(s.html),
+}));
+const tituloSolucao = tx.secoes.find((s) => s.chave === 'solucao')?.titulo ?? '';
+const valorCurva = (v: number) => `${lang === 'pt' ? String(v).replace('.', ',') : String(v)}%`;
+---
+
+<Base lang={lang} pagina={id} cabecalhoNoSlot>
+  <section class="hc" data-tom={tom(c.corTexto)} data-cor={c.cor} style={estilo(c)}>
+    <Topo lang={lang} pagina={id} />
+    <h1 class={h1.length > 20 ? 'lo' : undefined}>{h1}{tx.subtitulo && <small>{tx.subtitulo}</small>}</h1>
+    <div class="hc2"><p class="le">{tx.frase}</p><dl>
+      {tx.ficha.map((f) => (
+        <div><dt>{f.rotulo}</dt><dd set:html={f.html} /></div>
+      ))}
+    </dl></div>
+    <div class="hci"><img src={imagem(c.imagens[0]).src} alt={t.alts[c.imagens[0]]} /></div>
+  </section>
+
+  {secoes.map((s) => (
+    <Fragment>
+      {s.caminho && (
+        <section class="gz" id="caminho" data-tom="c"><div class="ck"><h2 class="rt">{tituloSolucao}</h2><ol id="gz-passos">
+          {d.passosGerezin.map((nome, i) => (
+            <li class={i === 0 ? 'on' : undefined}>{nome}</li>
+          ))}
+        </ol><div class="gp" id="gz-telas">
+          {PASSOS_GEREZIN.map((telas) => (
+            <span>
+              {telas.map((nome) => (
+                <img src={imagem(nome).src} alt={t.alts[nome]} class={telas.length > 1 ? 'cl' : nome === 'gz-recibo' ? 'dc' : undefined} />
+              ))}
+            </span>
+          ))}
+        </div></div></section>
+      )}
+      <section class:list={['g3', { apr: s.fim, gnu: s.numeros }]} data-tom="c">
+        {!s.caminho && <h2 class="rt">{s.titulo}</h2>}
+        {s.extra && ANTES && (
+          <div class="exx antes">
+            {id === 'grifo' && (
+              <Fragment>
+                <div class="crv" id="curva">
+                  {CURVA_VALORES.map((v, i) => (
+                    <div><span>{d.curva.rotulos[i]}</span><i style={`--v:${v / 100}`}><u></u></i><em>{valorCurva(v)}</em></div>
+                  ))}
+                  <p class="ref"><b>{d.curva.modelo}</b></p>
+                </div>
+                <p class="pq">{d.curva.legenda}</p>
+              </Fragment>
+            )}
+          </div>
+        )}
+        {s.numeros ? (
+          <div class="tx">
+            {tx.numeros && (
+              <div class="nu2" style={`--n:${tx.numeros.length}`}>
+                {tx.numeros.map((n) => (
+                  <p><b>{n.valor}</b>{n.texto}</p>
+                ))}
+              </div>
+            )}
+            {tx.numeros && tx.notaNumeros && <p class="le">{tx.notaNumeros}</p>}
+          </div>
+        ) : (
+          <div class:list={['tx', { lin: s.lin }]} set:html={s.html} />
+        )}
+        {s.extra && !ANTES && (
+          <div class="exx">
+            {id === 'nextm' && (
+              <div class="le3">
+                <div class="cb">{d.leitura.cabecalho.map((rotulo) => <span>{rotulo}</span>)}</div>
+                {d.leitura.linhas.map((l) => (
+                  <div><span>{l[0]}</span><b>{l[1]}</b><b><mark>{l[2]}</mark></b></div>
+                ))}
+              </div>
+            )}
+            {id === 'monitor' && (
+              <Fragment>
+                <div class="qdr" id="quadros">
+                  <p class="vg"><span>0</span><small>{d.quadros.semProtetor}</small></p>
+                  <div>{QUADROS.map(() => <i></i>)}</div>
+                  <p class="le"><span class="alerta"><em>{d.quadros.alerta}</em></span></p>
+                </div>
+                <p class="pq">{d.quadros.legenda}</p>
+              </Fragment>
+            )}
+          </div>
+        )}
+      </section>
+      {s.meio && (
+        <section class="fim2" data-tom="c"><div style={`--c:${c.cor}`}><img src={imagem(c.imagens[1]).src} alt={t.alts[c.imagens[1]]} /></div>{tx.legendaFim && <p class="pq">{tx.legendaFim}</p>}</section>
+      )}
+    </Fragment>
+  ))}
+
+  <a class="prx" href={caminho(proximoId, lang)} data-bola={t.bola.abrir} data-tom={tom(proximo.corTexto)} data-cor={proximo.cor} style={estilo(proximo)}><span>{d.proximo}</span><b>{d.casos[proximoId].nomeCurto}</b><img src={imagem(proximo.imagens[0]).src} alt="" /></a>
+</Base>
+
+<script>
+  import '../../scripts/cenas/destaque';
+</script>
