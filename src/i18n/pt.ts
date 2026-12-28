@@ -98,6 +98,7 @@ export const PT: TextosIdioma = {
         botao: 'Fale comigo',
         botaoHtml: 'Fale comigo',
         zap: 'Oi, João! Vi o seu site e quero conversar sobre um serviço.',
+        assinatura: 'Atendo o Brasil todo, a distância.',
       },
       programacao: {
         titulo: 'Me conta o que você precisa e eu te passo um valor.',
@@ -189,8 +190,11 @@ export const PT: TextosIdioma = {
   },
   inicio: {
     abertura: {
-      chamada: 'Faço sistemas, dou aula de inglês<br>e edito vídeo.',
-      alcance: 'Atendo o Brasil todo,<br>a distância.',
+      pedidos: {
+        programacao: 'Quero um sistema',
+        ingles: 'Quero falar inglês',
+        video: 'Quero um vídeo pronto',
+      },
     },
     programacao: {
       titulo: 'Programação',

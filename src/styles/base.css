@@ -256,6 +256,62 @@ sup {
   line-height: 1.32;
   letter-spacing: -0.012em;
 }
+.pd {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.62em 0;
+  border-top: 1px solid var(--ll);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pd::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 0;
+  z-index: -1;
+  background: var(--acc);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.55s var(--e);
+}
+.pd > span,
+.pd > svg {
+  transition: transform 0.55s var(--e);
+}
+.pd > svg {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+}
+.pd:focus-visible::before,
+.pd:active::before {
+  transform: none;
+}
+.pd:focus-visible > span,
+.pd:active > span {
+  transform: translateX(0.55em);
+}
+.pd:focus-visible > svg,
+.pd:active > svg {
+  transform: translateX(-0.55em);
+}
+@media (hover: hover) {
+  .pd:hover::before {
+    transform: none;
+  }
+  .pd:hover > span {
+    transform: translateX(0.55em);
+  }
+  .pd:hover > svg {
+    transform: translateX(-0.55em);
+  }
+}
 .pq {
   font-size: 15.5px;
   line-height: 1.5;
@@ -1850,6 +1906,12 @@ html.entrando .ct {
     margin-top: 11svh;
     font-size: 24vw;
   }
+  .ab .pe {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    font-size: 28px;
+  }
   .cd {
     height: 38svh;
   }
@@ -1908,11 +1970,11 @@ html.entrando .ct {
     padding: 0 7vw;
   }
   .ab .pe {
-    padding-bottom: 26px;
-    font-size: 20px;
-  }
-  .ab .pe .pq {
-    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-bottom: 14px;
+    font-size: 21px;
   }
   .pq {
     font-size: 15px;

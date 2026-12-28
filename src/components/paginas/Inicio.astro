@@ -21,6 +21,7 @@ const t = textos(lang);
 
 const VOLTAS = [0, 1] as const;
 const REPETICOES_NOME = [0, 1, 2, 3, 4] as const;
+const PEDIDOS = ['programacao', 'ingles', 'video'] as const;
 const MARCAS_REGUA = Array.from({ length: 41 }, (_, i) => i * 2);
 
 function attrsDestinoFita(destino: DestinoFita): {
@@ -87,8 +88,12 @@ function formatarTempo(segundos: number): string {
       )}
     </div>
     <div class="pe">
-      <p set:html={t.inicio.abertura.chamada} />
-      <p class="pq" set:html={t.inicio.abertura.alcance} />
+      {PEDIDOS.map((id) => (
+        <a class="pd" href={ROTAS[id][lang]}>
+          <span>{t.inicio.abertura.pedidos[id]}</span>
+          <svg aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+        </a>
+      ))}
     </div>
   </section>
 

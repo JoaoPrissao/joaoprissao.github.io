@@ -154,10 +154,8 @@ export interface TextosIdioma {
   };
   alts: Record<NomeImagem, string>;
   inicio: {
-    // abertura: chamada e alcance aceitam HTML (<br>)
     abertura: {
-      chamada: string;
-      alcance: string;
+      pedidos: Record<'programacao' | 'ingles' | 'video', string>;
     };
     programacao: {
       titulo: string;
