@@ -99,6 +99,7 @@ export const EN: TextosIdioma = {
         botao: 'Get in touch',
         botaoHtml: 'Get in touch',
         zap: 'Hi João! I saw your website and I’d like to talk about one of your services.',
+        assinatura: 'I take clients anywhere in Brazil, remotely.',
       },
       programacao: {
         titulo: 'Tell me what you need and I’ll give you a price.',
@@ -194,8 +195,11 @@ export const EN: TextosIdioma = {
   },
   inicio: {
     abertura: {
-      chamada: 'I build software, teach English<br>and edit video.',
-      alcance: 'I take clients anywhere in Brazil,<br>remotely.',
+      pedidos: {
+        programacao: 'I need software',
+        ingles: 'I want to speak English',
+        video: 'I need a video edited',
+      },
     },
     programacao: {
       titulo: 'Programming',
