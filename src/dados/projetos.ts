@@ -81,6 +81,7 @@ export const AREA_CASO: Readonly<Record<ProjetoDestaqueId, readonly AreaIndice[]
 export type ProjetoItemId =
   | 'alpha'
   | 'financas'
+  | 'leme'
   | 'quant'
   | 'capacitacao'
   | 'decibeis'
@@ -108,6 +109,7 @@ export const CARDS: readonly ItemProjeto[] = [
     emAndamento: true,
     links: { repositorio: 'https://github.com/JoaoPrissao/Projeto-Financas' },
   },
+  { id: 'leme', areas: [1], ano: '', emAndamento: true, links: {} },
   {
     id: 'quant',
     areas: [2, 0],
