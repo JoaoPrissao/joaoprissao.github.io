@@ -11,7 +11,7 @@ export const WHATSAPP_SERVICOS: string = '5543999684348';
 // o número de Projetos e, por ora, os dois números são o mesmo.
 export const ZAP_SERVICOS_ATIVO = __PUBLICACAO__ && WHATSAPP_SERVICOS !== '';
 
-// Número de WhatsApp aprovado para Projetos (recrutadores).
+// As páginas de Projetos não mostram WhatsApp. O número fica aqui só para o scripts/conferir.mjs.
 export const WHATSAPP_PROJETOS = '5543999684348';
 
 // Contagem centralizada de projetos, derivada do catálogo em projetos.ts.
@@ -20,8 +20,4 @@ export { TOTAL_PROJETOS } from './projetos';
 export function linkWhatsappServicos(mensagem: string): string {
   if (!ZAP_SERVICOS_ATIVO) return '#whatsapp';
   return `https://wa.me/${WHATSAPP_SERVICOS}?text=${encodeURIComponent(mensagem)}`;
-}
-
-export function linkWhatsappProjetos(): string {
-  return `https://wa.me/${WHATSAPP_PROJETOS}`;
 }

@@ -4,7 +4,6 @@ import {
   GITHUB_URL,
   LINKEDIN_URL,
   ZAP_SERVICOS_ATIVO,
-  linkWhatsappProjetos,
   linkWhatsappServicos,
 } from '../dados/contatos';
 import { traco } from '../dados/ondas';
@@ -80,10 +79,6 @@ const dOnda = traco(1, 60);
         <a class="wz" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
           <svg aria-hidden="true"><use href="#i-github-logo" /></svg>
           <span>{t.contato.github}</span>
-        </a>
-        <a class="wz" href={linkWhatsappProjetos()} target="_blank" rel="noopener noreferrer">
-          <svg aria-hidden="true"><use href="#i-whatsapp-logo" /></svg>
-          <span>{t.contato.whatsapp}</span>
         </a>
       </>
     ) : (
