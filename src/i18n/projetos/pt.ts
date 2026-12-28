@@ -52,6 +52,11 @@ export const PROJETOS_PT: TextosProjetos = {
         oQue: 'Individual',
         html: `<p>Você manda o gasto pelo WhatsApp, do jeito que falaria, e um modelo de linguagem transforma a mensagem em dado organizado. É um projeto individual, feito para vários usuários, com os dados de cada um isolados por Row-Level Security no PostgreSQL, e tem mais de 150 testes. Ainda não está no ar.</p><p>Tecnologias: FastAPI, PostgreSQL, Next.js, API do WhatsApp e API da OpenAI. ${externo(ITEM.financas.repositorio, 'Repositório no GitHub')}</p>`,
       },
+      leme: {
+        titulo: 'Leme',
+        oQue: 'Individual',
+        html: '<p>Aplicativo de Windows que junta agenda, tarefas e projetos numa janela e responde “o que eu faço agora?”. Guarda tudo no computador e sincroniza entre duas máquinas, mesmo depois de ficar sem internet. Em desenvolvimento.</p><p>Tecnologias: Python, FastAPI, React, Tauri, SQLite e PostgreSQL. Código privado.</p>',
+      },
       quant: {
         titulo: 'Desafio Quant AI Itaú Asset 2026',
         oQue: 'Equipe de 3',

@@ -54,6 +54,11 @@ export const PROJETOS_EN: TextosProjetos = {
         oQue: 'Solo',
         html: `<p>You send an expense on WhatsApp, the way you’d say it, and a language model turns the message into organized data. It’s a solo project, built for multiple users, with each one’s data isolated by Row-Level Security in PostgreSQL, and it has more than 150 tests. It isn’t live yet.</p><p>Technologies: FastAPI, PostgreSQL, Next.js, WhatsApp API and OpenAI API. ${externo(ITEM.financas.repositorio, 'GitHub repository')}</p>`,
       },
+      leme: {
+        titulo: 'Leme',
+        oQue: 'Solo',
+        html: '<p>A Windows app that brings calendar, tasks and projects into one window and answers “what should I do now?”. It keeps everything on the computer and syncs between two machines, even after being offline. In development.</p><p>Technologies: Python, FastAPI, React, Tauri, SQLite and PostgreSQL. Private code.</p>',
+      },
       quant: {
         titulo: 'Itaú Asset Quant AI Challenge 2026',
         oQue: 'Team of 3',
