@@ -430,7 +430,8 @@
   padding-top: calc(2.5vw + 84px);
 }
 .hc .nv nav a[aria-current],
-.hc .id button {
+.hc .id button,
+.hc .id a {
   color: inherit;
   opacity: 0.62;
 }

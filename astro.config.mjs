@@ -1,6 +1,9 @@
 import { rm } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { guardaPeso } from './integracoes/peso.mjs';
+import { guardaSeo } from './integracoes/seo.mjs';
+import { guardaAcessibilidade } from './integracoes/acessibilidade.mjs';
 
 const SITE = 'https://joaoprissao.github.io';
 
@@ -13,8 +16,8 @@ const modo =
     ? argv[posicaoModo + 1]
     : argv.find((a) => a.startsWith('--mode='))?.slice('--mode='.length);
 
-// Vire para `true` quando as Etapas 4 (Projetos) e 5 (inglês) fecharem: a publicação passa a levar o site inteiro.
-const PROJETOS_E_INGLES_NO_AR = false;
+// Com `true`, a publicação leva o site inteiro. Com `false`, só as páginas de serviços em português.
+const PROJETOS_E_INGLES_NO_AR = true;
 
 const publicacao = modo === 'publicacao';
 const parcial = publicacao && !PROJETOS_E_INGLES_NO_AR;
@@ -49,6 +52,9 @@ export default defineConfig({
       filter: (page) => !page.endsWith('/404/') && (!parcial || URLS_NO_AR.includes(page)),
     }),
     primeiraPublicacao,
+    guardaPeso(),
+    guardaSeo({ site: SITE, parcial }),
+    guardaAcessibilidade(),
   ],
   vite: {
     define: {

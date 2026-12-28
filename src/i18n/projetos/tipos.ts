@@ -82,6 +82,8 @@ export interface PainelCaso {
   readonly resumo: string;
   // Papel de quem escreve, no rótulo da linha "Por área" e no começo do texto pequeno do cartão.
   readonly papel: string;
+  // Papel do texto pequeno do cartão, quando difere do rótulo da linha "Por área" (só a Gerezin em inglês).
+  readonly papelCartao?: string;
   // Período mostrado depois do papel no cartão ("2026", "2025 até hoje").
   readonly periodo: string;
 }

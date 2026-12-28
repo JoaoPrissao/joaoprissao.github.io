@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/projetos.css';
+import { imagem } from '../../dados/imagens';
+import {
+  AREA_CASO,
+  AREAS_N,
+  CARDS,
+  CASO,
+  CASOS,
+  LIGA_EXPERIENCIA,
+  OUTROS,
+  TOTAL_PROJETOS,
+  contagemArea,
+  eixoCarreira,
+  type AreaIndice,
+  type ItemProjeto,
+} from '../../dados/projetos';
+import { caminho, textos, type Lang } from '../../i18n';
+import { textosProjetos } from '../../i18n/projetos';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = textos(lang);
+const p = textosProjetos(lang).pagina;
+const nomes = textosProjetos(lang).destaques.casos;
+const eixo = eixoCarreira(new Date());
+const AREAS = Array.from({ length: AREAS_N }, (_, i) => i as AreaIndice);
+
+// Uma linha de texto (card ou outro projeto) com os dados de que a marcação precisa.
+const linha = (item: ItemProjeto) => {
+  const tx = p.itens[item.id];
+  return {
+    id: item.id,
+    areas: item.areas.join(''),
+    semArea0: !item.areas.includes(0),
+    titulo: tx.titulo,
+    oQue: tx.oQue,
+    terceira: item.emAndamento ? p.emAndamento : item.ano,
+    html: tx.html,
+  };
+};
+const cards = CARDS.map(linha);
+const outros = OUTROS.map(linha);
+const textoPorArea = [...cards, ...outros];
+const tituloItem = (id: string) => textoPorArea.find((l) => l.id === id)?.titulo ?? '';
+---
+
+<Base lang={lang} pagina="projetos">
+  <section class="pj0" id="pj-topo" data-tom="c">
+    <h1>{t.titulosH1.projetos}<sup>{TOTAL_PROJETOS}</sup></h1>
+    <div class="vis" role="group" aria-label={p.ariaVer}><button type="button" aria-pressed="true" data-ver="dest"><span>{p.destaques}</span></button><button type="button" aria-pressed="false" data-ver="area"><span>{p.porArea}</span></button></div>
+    <p class="pq">{p.apresentacao}</p>
+  </section>
+
+  <div id="ver-dest">
+    <section class="tg" id="destaques" data-tom="c">
+      {CASOS.map((id, i) => (
+        <a class={`t1 t1${i}`} href={caminho(id, lang)} data-bola={t.bola.ver} style={`--c:${CASO[id].cor}`}><div class="pn"><img src={imagem(CASO[id].imagens[0]).src} alt={t.alts[CASO[id].imagens[0]]} /></div><h2>{nomes[id].nomeCurto}</h2><p>{p.casos[id].resumo}</p><small>{p.casos[id].papelCartao ?? p.casos[id].papel}. {p.casos[id].periodo}</small></a>
+      ))}
+    </section>
+    <section class="lx2" data-tom="c"><div id="cards">
+      {cards.map((l) => (
+        <div class="rx" data-a={l.areas}><button class="rh" type="button" aria-expanded="false"><span>{l.titulo}</span><span>{l.oQue}</span><span>{l.terceira}</span></button><div class="ry"><div><div class="tx" set:html={l.html} /></div></div></div>
+      ))}
+    </div></section>
+    <section class="lx2 ou" id="pj-outros" data-tom="c"><h2 class="rt">{p.outros}</h2><div id="outros">
+      {outros.map((l) => (
+        <div class="rx" data-a={l.areas}><button class="rh" type="button" aria-expanded="false"><span>{l.titulo}</span><span>{l.oQue}</span><span>{l.terceira}</span></button><div class="ry"><div><div class="tx" set:html={l.html} /></div></div></div>
+      ))}
+    </div></section>
+  </div>
+
+  <div id="ver-area" hidden>
+    <section class="lx2 far" data-tom="c"><div class="fil" id="filtro" role="group" aria-label={p.ariaAreas}>
+      {AREAS.map((a) => (
+        <button type="button" data-fa={a} aria-pressed={a === 0 ? 'true' : 'false'}><span>{p.areas[a]}</span><sup>{contagemArea(a)}</sup></button>
+      ))}
+    </div><div id="porarea">
+      {CASOS.map((id) => (
+        <div class="rx" data-a={AREA_CASO[id].join('')} hidden={!AREA_CASO[id].includes(0)}><a class="rh" href={caminho(id, lang)} data-bola={t.bola.ver}><span>{nomes[id].nomeCurto}</span><span>{p.casos[id].papel}</span><span>{CASO[id].ano}<svg aria-hidden="true"><use href="#i-arrow-right" /></svg></span></a></div>
+      ))}
+      {textoPorArea.map((l) => (
+        <div class="rx" data-a={l.areas} hidden={l.semArea0}><button class="rh" type="button" aria-expanded="false"><span>{l.titulo}</span><span>{l.oQue}</span><span>{l.terceira}</span></button><div class="ry"><div><div class="tx" set:html={l.html} /></div></div></div>
+      ))}
+    </div></section>
+  </div>
+
+  <section class="sob" id="pj-sobre" data-tom="c">
+    <h2 data-sobe>{p.sobreTitulo}</h2>
+    <div class="sb2"><figure><div><img src={imagem('joao').src} alt={t.alts.joao} width="900" height="900" /></div></figure><div id="sobre" set:html={p.sobre} /></div>
+  </section>
+
+  <section class="xp" id="pj-exp" data-tom="c">
+    <h2 data-sobe>{p.experienciaTitulo}</h2>
+    <div class="ex" id="carreira">
+      <div class="eixo"><i id="hoje" style={`left:${eixo.hoje}%`}><em>{p.hoje}</em></i>{eixo.anos.map((a) => <span style={`left:${a.left}%`}>{a.ano}</span>)}</div>
+      {p.experiencia.map((e, i) => {
+        const liga = LIGA_EXPERIENCIA[i] ?? null;
+        const barra = eixo.barras[i];
+        return (
+          <div class="xr"><div><h3>{e.cargo}</h3><p class="pq">{e.local}<br />{e.periodo}</p></div><p>{e.texto}{liga && 'caso' in liga && <Fragment><br /><a href={caminho(liga.caso, lang)}>{p.verEstudo}</a></Fragment>}{liga && 'card' in liga && <Fragment><br /><a href="#cards" data-card={tituloItem(liga.card)}>{p.verProjeto}</a></Fragment>}</p><div class="tp" aria-hidden="true"><i style={`left:${barra.left}%;width:${barra.width}%`}></i></div></div>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="cur" id="pj-curr" data-tom="c">
+    {p.curriculo.map((c) => (
+      <div class="g3"><h2 class="rt">{c.titulo}</h2><div class="tx" set:html={c.html} /></div>
+    ))}
+  </section>
+</Base>
+
+<script>
+  import '../../scripts/cenas/projetos';
+</script>

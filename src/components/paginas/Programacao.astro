@@ -2,11 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { imagem } from '../../dados/imagens';
 import { ENTRA, SOM_ENTRA } from '../../dados/inicio';
-import {
-  COLUNAS_PLANILHA,
-  PLANILHA_CABECALHO,
-  PLANILHA_LINHAS,
-} from '../../dados/programacao';
+import { COLUNAS_PLANILHA, planilha } from '../../dados/programacao';
 import { ROTAS, textos, type Lang } from '../../i18n';
 
 interface Props {
@@ -16,6 +12,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = textos(lang);
 const p = t.programacao;
+const { cabecalho, linhas } = planilha(lang);
 
 const itensOrg: readonly { readonly icone: string; readonly texto: string }[] = [
   { icone: 'kanban', texto: p.org.itens[0] },
@@ -134,8 +131,8 @@ const itensAuto: readonly { readonly icone: string; readonly texto: string }[] =
     <div class="sc" id="leitura" role="img" aria-label={p.auto.ariaLeitura}>
       <div class="xl">
         <p>{COLUNAS_PLANILHA.map((c) => <span>{c}</span>)}</p>
-        <p>{PLANILHA_CABECALHO.map((c) => <span>{c}</span>)}</p>
-        {PLANILHA_LINHAS.map((linha) => (
+        <p>{cabecalho.map((c) => <span>{c}</span>)}</p>
+        {linhas.map((linha) => (
           <p>{linha.map((c) => <span>{c}</span>)}</p>
         ))}
       </div>
