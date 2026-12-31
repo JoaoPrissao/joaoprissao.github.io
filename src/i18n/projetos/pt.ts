@@ -1,9 +1,9 @@
-import { CARDS, CASO, OUTROS, type ProjetoItemId } from '../../dados/projetos';
+import { CASO, ITENS, type ProjetoItemId } from '../../dados/projetos';
 import { baixar, externo } from './links';
 import type { TextosProjetos } from './tipos';
 
-// Links externos de cada card e de cada "outro projeto", por id.
-const ITEM = Object.fromEntries([...CARDS, ...OUTROS].map(i => [i.id, i.links])) as Record<
+// Links externos de cada projeto sem página própria, por id.
+const ITEM = Object.fromEntries(ITENS.map(i => [i.id, i.links])) as Record<
   ProjetoItemId,
   Readonly<Record<string, string>>
 >;
@@ -11,27 +11,36 @@ const ITEM = Object.fromEntries([...CARDS, ...OUTROS].map(i => [i.id, i.links]))
 // Textos aprovados de Projetos em português, os mesmos do protótipo (pag-dados.js e mon-projetos.js).
 export const PROJETOS_PT: TextosProjetos = {
   pagina: {
-    ariaVer: 'Como ver os projetos',
-    destaques: 'Destaques',
-    porArea: 'Por área',
+    bancada: {
+      procuro: 'Procuro estágio.',
+      lerSobre: 'Ler sobre ele',
+      mais: 'E mais {n}',
+      tudo: 'Tudo',
+      de: 'de',
+      ariaFila: 'Arraste para ver as outras coisas da bancada',
+      limite: '85 dB(A), o limite da NR-15',
+      agora: 'agora',
+    },
     apresentacao: 'João Vitor Prissão Oliveira. Engenharia de Computação na UTFPR, com foco em dados e IA.',
     ariaAreas: 'Áreas',
     areas: ['Dados e IA', 'Sistemas e produto', 'Mercado financeiro', 'Outros projetos'],
-    outros: 'Outros projetos',
     emAndamento: 'Em andamento',
     casos: {
       gerezin: {
         resumo: 'Do orçamento ao recibo, com estoque, financeiro e o técnico em campo pelo celular.',
+        prova: 'Usado todos os dias, com mais de 1.700 testes automatizados.',
         papel: 'Fiz sozinho',
         periodo: '2025 até hoje',
       },
       nextm: {
         resumo: 'Lê a planilha de tempos e a demanda e calcula a ficha de uma operação de costura.',
+        prova: '1º lugar no Hackathon Karsten/UTFPR 2026.',
         papel: 'Ingestão de dados, equipe de 5',
         periodo: '2026',
       },
       grifo: {
         resumo: 'Um modelo pequeno que aprendeu com um grande a ler decisões judiciais.',
+        prova: '92% de acerto. O modelo grande fez 89,25%.',
         papel: 'O modelo, equipe de 3',
         periodo: '2026',
       },
@@ -45,51 +54,62 @@ export const PROJETOS_PT: TextosProjetos = {
       alpha: {
         titulo: 'Alpha Asymmetry Screener',
         oQue: 'Engenharia de dados, equipe de 7',
+        linha: 'Cada demonstrativo só entra no dia em que foi entregue. O modelo não vê o futuro.',
         html: '<p>Ranqueia micro e small caps da B3 e dos EUA pelo crescimento operacional, para a Liga de Mercado Financeiro da UTFPR. Na equipe de 7, faço parte do squad de engenharia de dados e desenvolvo os pipelines que trazem os demonstrativos da SEC e da CVM e as cotações da B3 e dos EUA. Cada dado só entra a partir da data oficial de entrega, para o modelo não “ver o futuro”. Auditei 47 arquivos trimestrais da SEC, com 77 mil demonstrativos válidos.</p><p>Tecnologias: Python, Polars, Parquet, Pydantic e pytest. Código privado.</p>',
       },
       financas: {
         titulo: 'App de finanças pessoais com IA',
         oQue: 'Individual',
+        linha: 'Você manda o gasto pelo WhatsApp, e ele vira dado organizado.',
         html: `<p>Você manda o gasto pelo WhatsApp, do jeito que falaria, e um modelo de linguagem transforma a mensagem em dado organizado. É um projeto individual, feito para vários usuários, com os dados de cada um isolados por Row-Level Security no PostgreSQL, e tem mais de 150 testes. Ainda não está no ar.</p><p>Tecnologias: FastAPI, PostgreSQL, Next.js, API do WhatsApp e API da OpenAI. ${externo(ITEM.financas.repositorio, 'Repositório no GitHub')}</p>`,
       },
       leme: {
         titulo: 'Leme',
         oQue: 'Individual',
+        linha: 'O dia vira um mar com ilhas. O barco mostra o que fazer agora.',
         html: '<p>Aplicativo de Windows que junta agenda, tarefas e projetos numa janela e responde “o que eu faço agora?”. Guarda tudo no computador e sincroniza entre duas máquinas, mesmo depois de ficar sem internet. Em desenvolvimento.</p><p>Tecnologias: Python, FastAPI, React, Tauri, SQLite e PostgreSQL. Código privado.</p>',
       },
       quant: {
         titulo: 'Desafio Quant AI Itaú Asset 2026',
         oQue: 'Equipe de 3',
+        linha: 'O sinal da pesquisa não se sustentou no teste, e o relatório rejeitou a tese.',
         html: `<p>Estratégia de reversão de curto prazo em nove ETFs setoriais dos EUA. O critério de aprovação e os testes placebo foram registrados antes de abrir o período de teste. O sinal que era significativo na pesquisa (p = 0,005) não se sustentou fora da amostra (p = 0,90), e o relatório rejeitou a tese. Numa equipe de 3, cada um fez um pouco de tudo: código da estratégia, dados, validação estatística e relatório. Ganhamos certificado de participação.</p><p>Tecnologias: Python, teste de permutação com 5.000 sorteios e validação fora da amostra. ${externo(ITEM.quant.repositorio, 'Repositório no GitHub')}</p>`,
       },
       capacitacao: {
         titulo: 'Capacitação em Ferramentas de IA para Professores',
+        nomeCurto: 'Capacitação em IA para professores',
         oQue: 'Instrutor',
+        linha: 'Fui um dos instrutores de IA de mais de 900 professores da rede municipal, em 10 turmas.',
         html: '<p>Fui um dos instrutores de uma formação em IA para mais de 900 professores da rede municipal de Apucarana, feita pela UTFPR Apucarana com a Autarquia Municipal de Educação (AME) em 10 turmas, de agosto a outubro de 2026. Participaram professores da Educação Infantil ao 5º ano, de Educação Física, de Inglês, de Espanhol e de Libras. Mostramos na prática como a IA ajuda a planejar aulas, criar atividades e adaptar conteúdos, e como usar essas ferramentas com critério. Na avaliação da turma de 12/08, 53 das 57 respostas deram “Muito Bom”.</p>',
       },
       decibeis: {
         titulo: 'Decibéis',
         oQue: 'Jogo em Python',
+        linha: 'Acertar o ritmo multiplica o dano.',
         html: `<p>RPG de turnos sobre uma banda de rock em turnê contra “O Empresário”, com um minigame de ritmo que multiplica o dano. Fiz sozinho como projeto final de POO (UTFPR, 2026), em Python com pywebview. O README registra 361 testes e 95% de cobertura. ${externo(ITEM.decibeis.repositorio, 'Repositório no GitHub')}</p>`,
       },
       trunfo: {
         titulo: 'Super Trunfo Pokémon',
         oQue: 'Jogo em C',
+        linha: 'Duas cartas, um atributo. A maior leva.',
         html: `<p>Jogo de cartas no terminal, em C, com as cartas lidas de um CSV e salvas em arquivo binário. Fiz sozinho como projeto de Fundamentos da Programação. ${externo(ITEM.trunfo.repositorio, 'Repositório no GitHub')}</p>`,
       },
       mips: {
         titulo: 'Simulador MIPS com pipeline',
         oQue: 'Python, em dupla',
+        linha: 'Cinco estágios. A instrução que depende da outra espera um ciclo.',
         html: `<p>Simulador visual de um processador MIPS de 32 bits com pipeline de 5 estágios, detecção de conflitos (hazards) e adiantamento de dados (forwarding), em Python com Tkinter. Fiz em dupla para Arquitetura e Organização de Computadores (2025). ${externo(ITEM.mips.repositorio, 'Repositório no GitHub')}</p>`,
       },
       so: {
         titulo: 'Concorrência com processos em C',
         oQue: 'C, em dupla',
+        linha: 'Cinco filósofos, cinco garfos, e ninguém trava.',
         html: `<p>Produtor-consumidor e jantar dos filósofos usando processos (fork), memória compartilhada e semáforos, sem deadlock. Fiz em dupla para Sistemas Operacionais (2026). ${externo(ITEM.so.repositorio, 'Repositório no GitHub')} e ${externo(ITEM.so.video, 'vídeo')}</p>`,
       },
       ordenacao: {
         titulo: 'Comparação de algoritmos de ordenação',
         oQue: 'Artigo e C',
+        linha: 'Três jeitos de pôr a mesma lista em ordem, comparados em tempo e memória.',
         html: `<p>Artigo individual no formato SBC comparando Bubble Sort, Insertion Sort e Quick Sort em C, por tempo e memória, em quatro tipos de entrada. O Quick Sort com pivô ingênuo não terminou de ordenar listas já ordenadas de 500 mil e 1 milhão de elementos dentro do tempo limite. Feito para Estrutura de Dados 2 (2026). ${baixar(ITEM.ordenacao.pdf, 'PDF para baixar')}.</p>`,
       },
     },

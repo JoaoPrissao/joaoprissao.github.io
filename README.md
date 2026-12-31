@@ -45,12 +45,14 @@ npm run preview         # serve o build de dist/ localmente
 npm run tipos           # confere os tipos
 ```
 
+## A bancada da página Projetos
+
+Cada coisa em cima da mesa é um projeto. A ordem fica em `src/dados/bancada.ts`: trocar os nomes de lugar na lista reorganiza a mesa, a prateleira e a parede, e as posições são calculadas no tamanho da janela de quem abriu. O mesmo arquivo explica, em três passos, como acrescentar um projeto.
+
 ## Como é conferido
 
-O desenho foi aprovado num protótipo que fica fora deste repositório. Dois verificadores comparam o site com ele, sem inspeção subjetiva:
-
-- `npm run comparar`: compara pixels, CSS, textos e tempos de animação com o protótipo (precisa do caminho dele em `--prototipo` e de um `npm run preview` aberto).
-- `npm run conferir`: abre as páginas em 8 tamanhos de tela e em três motores (Chromium, Firefox e WebKit).
+- `npm run conferir`: abre as páginas em 8 tamanhos de tela e em três motores (Chromium, Firefox e WebKit) e procura sobra lateral, link quebrado, erro de script, imagem sem descrição e texto pendente.
+- `npm run comparar`: compara com o primeiro protótipo, que fica fora deste repositório. As cores, os espaços e a página Projetos mudaram depois dele, então hoje serve só de histórico.
 
 O próprio `astro build` também barra o que pode ser medido nos arquivos gerados (`integracoes/`):
 

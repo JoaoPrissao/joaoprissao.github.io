@@ -47,7 +47,7 @@ const MODULOS = [0, 1, 2] as const;
         <div class={n === 0 ? 'on' : undefined}><b>{e.nome}</b><p class="le">{e.texto}</p></div>
       ))}
     </div>
-    <div class="ap" data-tom="e" data-cor="#EDEDEA"><img src={imagem('apostila').src} alt={t.alts.apostila} width="1000" height="3831" /></div>
+    <div class="ap" data-tom="e" data-cor="var(--bg)"><img src={imagem('apostila').src} alt={t.alts.apostila} width="1000" height="3831" /></div>
     <div class="h60" id="relogio">
       {ETAPAS_AULA.map((e) => (
         <i style={`flex:${e.minutos}`}>{e.minutos}<em>{i.aula.sufixoMinutos}</em></i>

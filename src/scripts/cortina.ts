@@ -14,7 +14,7 @@ export function iniciarCortina() {
 
   const mover = (de: number, para: number, ms: number, ease: string) => {
     cortina.style.visibility = 'visible';
-    if (!para) barra('#121212');
+    if (!para) barra('var(--ink)');
     const a = cortina.animate(
       [{ transform: `translateY(${de}%)` }, { transform: `translateY(${para}%)` }],
       { duration: ms, easing: ease, fill: 'forwards' }

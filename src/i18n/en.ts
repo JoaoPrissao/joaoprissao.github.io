@@ -76,6 +76,7 @@ export const EN: TextosIdioma = {
     ariaFecharMenu: 'Close the menu',
     ariaMenu: 'Menu',
     ariaWhatsapp: 'Message me on WhatsApp',
+    ariaAoTopo: 'Back to top',
     ariaOutroIdioma: 'Português',
   },
   rodape: {

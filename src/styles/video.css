@@ -2,6 +2,9 @@
 #pg-video .nv.claro {
   color: var(--bg);
 }
+#pg-video .nv.claro :is(nav a[aria-current], .id a:not(:hover)) {
+  color: var(--md);
+}
 .va,
 .vb,
 .vc {
@@ -108,8 +111,8 @@ figcaption {
   display: block;
   overflow: hidden;
   border-radius: 4px;
-  background: #2c2c29;
-  color: #c6c6c1;
+  background: var(--g6);
+  color: var(--g3);
 }
 .sg svg {
   position: absolute;
@@ -169,7 +172,7 @@ figcaption {
   aspect-ratio: 9/14;
   border-radius: 8px;
   overflow: hidden;
-  background: #1e1e1c;
+  background: var(--g6);
   position: relative;
 }
 .q4 figcaption {
@@ -219,7 +222,7 @@ figcaption {
 }
 .q-capa i {
   aspect-ratio: 3/4;
-  background: #2c2c29;
+  background: var(--g6);
   display: grid;
   place-items: center;
   font-size: 9cqi;
@@ -237,7 +240,7 @@ figcaption {
   padding: 0 8cqi;
 }
 .q-aj p {
-  background: #2c2c29;
+  background: var(--g6);
   border-radius: 8px;
   padding: 3.4cqi 5cqi;
   font-size: max(14px, 6cqi);
@@ -276,13 +279,13 @@ figcaption {
   height: 30px;
 }
 .lt button {
-  background: #2c2c29;
+  background: var(--g6);
   border-radius: 6px;
   font-size: 13.5px;
   line-height: 1;
   text-align: left;
   padding: 0 12px;
-  color: #c6c6c1;
+  color: var(--g3);
   overflow: hidden;
   white-space: nowrap;
   transition:
@@ -304,6 +307,18 @@ figcaption {
 }
 body[data-pagina="video"] .av {
   bottom: 78px;
+}
+body[data-pagina="video"] .ao-topo {
+  bottom: 80px;
+}
+@media (min-width: 761px) {
+  .vc {
+    padding-top: calc(var(--cn) - 20px);
+    padding-bottom: calc(var(--bl) - 8px);
+  }
+  .vc + .pc {
+    padding-top: calc(var(--cn) - var(--bl) - 8px);
+  }
 }
 @media (max-width: 1000px) and (min-width: 761px) {
   .lt {
@@ -436,7 +451,7 @@ body[data-pagina="video"] .av {
   #v-contato {
     padding-bottom: 44px;
   }
-  body[data-pagina="video"] .zp {
+  body[data-pagina="video"] :is(.zp, .ao-topo) {
     bottom: 54px;
   }
   body[data-pagina="video"] .av {

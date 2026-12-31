@@ -75,6 +75,7 @@ export const PT: TextosIdioma = {
     ariaFecharMenu: 'Fechar o menu',
     ariaMenu: 'Menu',
     ariaWhatsapp: 'Falar no WhatsApp',
+    ariaAoTopo: 'Voltar ao topo',
     ariaOutroIdioma: 'English',
   },
   rodape: {

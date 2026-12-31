@@ -1,23 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/projetos-comum.css';
 import '../../styles/projetos.css';
+import Bancada from '../projetos/Bancada.astro';
+import Cena from '../projetos/Cena.astro';
+import { medidaDe, pecaDe, type ProjetoId } from '../../dados/bancada';
+import { DESENHOS } from '../../dados/desenhos';
 import { imagem } from '../../dados/imagens';
-import {
-  AREA_CASO,
-  AREAS_N,
-  CARDS,
-  CASO,
-  CASOS,
-  LIGA_EXPERIENCIA,
-  OUTROS,
-  TOTAL_PROJETOS,
-  contagemArea,
-  eixoCarreira,
-  type AreaIndice,
-  type ItemProjeto,
-} from '../../dados/projetos';
+import { AREAS_N, CASOS, ITENS, LIGA_EXPERIENCIA, contagemArea, eixoCarreira, type AreaIndice } from '../../dados/projetos';
 import { caminho, textos, type Lang } from '../../i18n';
 import { textosProjetos } from '../../i18n/projetos';
+import { porExtenso } from '../../i18n/projetos/numeros';
 
 interface Props {
   lang: Lang;
@@ -25,69 +18,101 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = textos(lang);
-const p = textosProjetos(lang).pagina;
-const nomes = textosProjetos(lang).destaques.casos;
+const { pagina: p, destaques } = textosProjetos(lang);
+const b = p.bancada;
 const eixo = eixoCarreira(new Date());
 const AREAS = Array.from({ length: AREAS_N }, (_, i) => i as AreaIndice);
 
-// Uma linha de texto (card ou outro projeto) com os dados de que a marcação precisa.
-const linha = (item: ItemProjeto) => {
-  const tx = p.itens[item.id];
+// O que a legenda diz de cada projeto. O navegador recebe a mesma lista, no #pj-dados.
+const doCaso = CASOS.map((id) => {
+  const c = p.casos[id];
+  return { id: id as ProjetoId, nome: destaques.casos[id].nomeCurto, linha: c.resumo, pe: `${c.papel}. ${c.periodo}` };
+});
+const doItem = ITENS.map((item) => {
+  const x = p.itens[item.id];
   return {
-    id: item.id,
-    areas: item.areas.join(''),
-    semArea0: !item.areas.includes(0),
-    titulo: tx.titulo,
-    oQue: tx.oQue,
-    terceira: item.emAndamento ? p.emAndamento : item.ano,
-    html: tx.html,
+    id: item.id as ProjetoId,
+    nome: x.nomeCurto ?? x.titulo,
+    linha: x.linha,
+    pe: `${x.oQue}. ${item.emAndamento ? p.emAndamento : item.ano}`,
+    areas: item.areas,
+    html: x.html,
   };
+});
+const todos = [...doCaso, ...doItem];
+const dados = {
+  projetos: todos.map(({ id, nome, linha, pe }) => ({ id, nome, linha, pe })),
+  ver: p.verProjeto,
+  ler: b.lerSobre,
+  de: b.de,
 };
-const cards = CARDS.map(linha);
-const outros = OUTROS.map(linha);
-const textoPorArea = [...cards, ...outros];
-const tituloItem = (id: string) => textoPorArea.find((l) => l.id === id)?.titulo ?? '';
+
+// O desenho de um projeto, com o tamanho limitado para caber na fila do celular ou na prateleira de baixo.
+const desenho = (id: ProjetoId) => DESENHOS[pecaDe(id)].replace('%TELA%', imagem('gerezin').src);
+const naFila = (id: ProjetoId) => {
+  const { h, b0, b1 } = medidaDe(id);
+  const s = Math.min(1.3, 178 / h, 236 / (b1 - b0));
+  return `scale(${s.toFixed(3)}) translate(${(-(b0 + b1) / 2).toFixed(1)} 0)`;
+};
+const naPrateleira = (id: ProjetoId) => {
+  const { w, h, b0 } = medidaDe(id);
+  const s = Math.min(1.5, 168 / h, 190 / w);
+  return `translate(${(-100 - b0 * s).toFixed(1)} 0) scale(${s.toFixed(3)})`;
+};
 ---
 
 <Base lang={lang} pagina="projetos">
-  <section class="pj0" id="pj-topo" data-tom="c">
-    <h1>{t.titulosH1.projetos}<sup>{TOTAL_PROJETOS}</sup></h1>
-    <div class="vis" role="group" aria-label={p.ariaVer}><button type="button" aria-pressed="true" data-ver="dest"><span>{p.destaques}</span></button><button type="button" aria-pressed="false" data-ver="area"><span>{p.porArea}</span></button></div>
-    <p class="pq">{p.apresentacao}</p>
+  <section class="oficina" id="pj-topo" data-tom="c" data-cor="var(--t1)">
+    <div class="palco">
+      <script is:inline>
+        // A página abre no escuro, e a bola acende a luminária.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.currentScript.parentNode.classList.add('noite');
+          document.querySelector('.nv').classList.add('claro');
+        }
+      </script>
+      <div class="abre">
+        <div class="zoom"><Bancada /></div>
+        <div class="chamada"><h1>{t.titulosH1.projetos}</h1><p>{p.apresentacao} {b.procuro}</p></div>
+        <div class="desfile">
+          <svg class="desenho pendente" viewBox="-80 0 160 130" aria-hidden="true"><path class="traco" d="M0 -400V44" stroke-width="3" /><rect class="f-tinta" x="-9" y="36" width="18" height="15" rx="4" /><path class="f4" d="M-52 96A52 48 0 0 1 52 96Z" /><path class="f5" d="M14 50.5A52 48 0 0 1 52 96H26Z" /><circle id="lampada-cel" class="f-papel" cx="0" cy="100" r="13" /></svg>
+          <i class="facho"></i>
+          <div class="fila" role="group" aria-label={b.ariaFila}>
+            {todos.map(({ id, nome }) => (
+              <button type="button" data-projeto={id} aria-label={nome}><svg class="desenho" viewBox="-125 -190 250 190" aria-hidden="true"><g transform={naFila(id)} set:html={desenho(id)} /></svg></button>
+            ))}
+          </div>
+        </div>
+        <div class="legenda"><h2>{todos[0].nome}</h2><p>{todos[0].linha}</p><small>{todos[0].pe}</small><div class="legenda-pe"><a class="ver" href={caminho(CASOS[0], lang)}>{p.verProjeto}</a><span></span></div></div>
+      </div>
+      <Cena id="gerezin" lang={lang} tom={4} aberta />
+    </div>
   </section>
+  <section class="cartaz" data-tom="e" data-cor="var(--t5)"><Cena id="nextm" lang={lang} tom={5} /></section>
+  <section class="cartaz" data-tom="c" data-cor="var(--t2)"><Cena id="grifo" lang={lang} tom={2} /></section>
+  <section class="cartaz" data-tom="c" data-cor="var(--t1)"><Cena id="monitor" lang={lang} tom={1} /></section>
 
-  <div id="ver-dest">
-    <section class="tg" id="destaques" data-tom="c">
-      {CASOS.map((id, i) => (
-        <a class={`t1 t1${i}`} href={caminho(id, lang)} data-bola={t.bola.ver} style={`--c:${CASO[id].cor}`}><div class="pn"><img src={imagem(CASO[id].imagens[0]).src} alt={t.alts[CASO[id].imagens[0]]} /></div><h2>{nomes[id].nomeCurto}</h2><p>{p.casos[id].resumo}</p><small>{p.casos[id].papelCartao ?? p.casos[id].papel}. {p.casos[id].periodo}</small></a>
+  <section class="mais" id="pj-outros" data-tom="c">
+    <div class="mais-topo">
+      <h2 data-sobe>{b.mais.replace('{n}', porExtenso(ITENS.length, lang))}</h2>
+      <div class="areas" role="group" aria-label={p.ariaAreas}>
+        <button type="button" data-area="" aria-pressed="true"><span>{b.tudo}</span><sup>{ITENS.length}</sup></button>
+        {AREAS.map((a) => (
+          <button type="button" data-area={a} aria-pressed="false"><span>{p.areas[a]}</span><sup>{contagemArea(a)}</sup></button>
+        ))}
+      </div>
+    </div>
+    <div class="prateleira">
+      {doItem.map((x) => (
+        <button class="item" type="button" id={`r-${x.id}`} data-projeto={x.id} data-areas={x.areas.join('')} aria-expanded="false" aria-controls="detalhe"><svg class="desenho" viewBox="-100 -192 200 192" aria-hidden="true"><g transform={naPrateleira(x.id)} set:html={desenho(x.id)} /></svg><span class="rotulo"><b>{x.nome}</b><span>{x.pe}</span></span></button>
       ))}
-    </section>
-    <section class="lx2" data-tom="c"><div id="cards">
-      {cards.map((l) => (
-        <div class="rx" data-a={l.areas}><button class="rh" type="button" aria-expanded="false"><span>{l.titulo}</span><span>{l.oQue}</span><span>{l.terceira}</span></button><div class="ry"><div><div class="tx" set:html={l.html} /></div></div></div>
-      ))}
-    </div></section>
-    <section class="lx2 ou" id="pj-outros" data-tom="c"><h2 class="rt">{p.outros}</h2><div id="outros">
-      {outros.map((l) => (
-        <div class="rx" data-a={l.areas}><button class="rh" type="button" aria-expanded="false"><span>{l.titulo}</span><span>{l.oQue}</span><span>{l.terceira}</span></button><div class="ry"><div><div class="tx" set:html={l.html} /></div></div></div>
-      ))}
-    </div></section>
-  </div>
-
-  <div id="ver-area" hidden>
-    <section class="lx2 far" data-tom="c"><div class="fil" id="filtro" role="group" aria-label={p.ariaAreas}>
-      {AREAS.map((a) => (
-        <button type="button" data-fa={a} aria-pressed={a === 0 ? 'true' : 'false'}><span>{p.areas[a]}</span><sup>{contagemArea(a)}</sup></button>
-      ))}
-    </div><div id="porarea">
-      {CASOS.map((id) => (
-        <div class="rx" data-a={AREA_CASO[id].join('')} hidden={!AREA_CASO[id].includes(0)}><a class="rh" href={caminho(id, lang)} data-bola={t.bola.ver}><span>{nomes[id].nomeCurto}</span><span>{p.casos[id].papel}</span><span>{CASO[id].ano}<svg aria-hidden="true"><use href="#i-arrow-right" /></svg></span></a></div>
-      ))}
-      {textoPorArea.map((l) => (
-        <div class="rx" data-a={l.areas} hidden={l.semArea0}><button class="rh" type="button" aria-expanded="false"><span>{l.titulo}</span><span>{l.oQue}</span><span>{l.terceira}</span></button><div class="ry"><div><div class="tx" set:html={l.html} /></div></div></div>
-      ))}
-    </div></section>
-  </div>
+      <div class="detalhe" id="detalhe"><div>
+        {doItem.map((x) => (
+          <div class="g3" data-de={x.id} hidden><h3 class="rt">{x.nome}</h3><div class="tx" set:html={x.html} /></div>
+        ))}
+      </div></div>
+    </div>
+  </section>
 
   <section class="sob" id="pj-sobre" data-tom="c">
     <h2 data-sobe>{p.sobreTitulo}</h2>
@@ -102,7 +127,7 @@ const tituloItem = (id: string) => textoPorArea.find((l) => l.id === id)?.titulo
         const liga = LIGA_EXPERIENCIA[i] ?? null;
         const barra = eixo.barras[i];
         return (
-          <div class="xr"><div><h3>{e.cargo}</h3><p class="pq">{e.local}<br />{e.periodo}</p></div><p>{e.texto}{liga && 'caso' in liga && <Fragment><br /><a href={caminho(liga.caso, lang)}>{p.verEstudo}</a></Fragment>}{liga && 'card' in liga && <Fragment><br /><a href="#cards" data-card={tituloItem(liga.card)}>{p.verProjeto}</a></Fragment>}</p><div class="tp" aria-hidden="true"><i style={`left:${barra.left}%;width:${barra.width}%`}></i></div></div>
+          <div class="xr"><div><h3>{e.cargo}</h3><p class="pq">{e.local}<br />{e.periodo}</p></div><p>{e.texto}{liga && 'caso' in liga && <Fragment><br /><a href={caminho(liga.caso, lang)}>{p.verEstudo}</a></Fragment>}{liga && 'item' in liga && <Fragment><br /><a href={`#r-${liga.item}`} data-abre={liga.item}>{p.verProjeto}</a></Fragment>}</p><div class="tp" aria-hidden="true"><i style={`left:${barra.left}%;width:${barra.width}%`}></i></div></div>
         );
       })}
     </div>
@@ -113,6 +138,7 @@ const tituloItem = (id: string) => textoPorArea.find((l) => l.id === id)?.titulo
       <div class="g3"><h2 class="rt">{c.titulo}</h2><div class="tx" set:html={c.html} /></div>
     ))}
   </section>
+  <script is:inline type="application/json" id="pj-dados" set:html={JSON.stringify(dados)} />
 </Base>
 
 <script>

@@ -1,9 +1,9 @@
-import { CARDS, CASO, OUTROS, type ProjetoItemId } from '../../dados/projetos';
+import { CASO, ITENS, type ProjetoItemId } from '../../dados/projetos';
 import { baixar, externo } from './links';
 import type { TextosProjetos } from './tipos';
 
-// Links externos de cada card e de cada "outro projeto", por id.
-const ITEM = Object.fromEntries([...CARDS, ...OUTROS].map(i => [i.id, i.links])) as Record<
+// Links externos de cada projeto sem página própria, por id.
+const ITEM = Object.fromEntries(ITENS.map(i => [i.id, i.links])) as Record<
   ProjetoItemId,
   Readonly<Record<string, string>>
 >;
@@ -12,28 +12,36 @@ const ITEM = Object.fromEntries([...CARDS, ...OUTROS].map(i => [i.id, i.links]))
 // A estrutura espelha a de pt.ts, campo por campo.
 export const PROJETOS_EN: TextosProjetos = {
   pagina: {
-    ariaVer: 'How to view the projects',
-    destaques: 'Highlights',
-    porArea: 'By area',
+    bancada: {
+      procuro: 'Looking for an internship.',
+      lerSobre: 'Read about it',
+      mais: 'And {n} more',
+      tudo: 'All',
+      de: 'of',
+      ariaFila: 'Drag to see the other things on the bench',
+      limite: '85 dB(A), the legal limit in Brazil (NR-15)',
+      agora: 'now',
+    },
     apresentacao: 'João Vitor Prissão Oliveira. Computer Engineering at UTFPR, focused on data and AI.',
     ariaAreas: 'Areas',
     areas: ['Data and AI', 'Systems and product', 'Financial markets', 'Other projects'],
-    outros: 'Other projects',
     emAndamento: 'In progress',
     casos: {
       gerezin: {
         resumo: 'From quote to receipt, with inventory, finance and a mobile view for the technician in the field.',
+        prova: 'In use every day, with more than 1,700 automated tests.',
         papel: 'Built on my own',
-        papelCartao: 'I built it on my own',
         periodo: '2025 to present',
       },
       nextm: {
         resumo: 'Reads the time spreadsheet and the demand and calculates the process sheet for a sewing operation.',
+        prova: '1st place at the 2026 Karsten/UTFPR Hackathon.',
         papel: 'Data ingestion, team of 5',
         periodo: '2026',
       },
       grifo: {
         resumo: 'A small model that learned from a large one how to read court rulings.',
+        prova: '92% accuracy. The large model reached 89.25%.',
         papel: 'The model, team of 3',
         periodo: '2026',
       },
@@ -47,51 +55,62 @@ export const PROJETOS_EN: TextosProjetos = {
       alpha: {
         titulo: 'Alpha Asymmetry Screener',
         oQue: 'Data engineering, team of 7',
+        linha: 'Each statement only goes in on the day it was filed. The model never sees the future.',
         html: '<p>Ranks micro and small caps from B3, the Brazilian stock exchange, and from the US by operating growth, for UTFPR’s Financial Markets League. In the team of 7, I’m part of the data engineering squad and develop the pipelines that bring in the financial statements from the SEC and from the CVM, its Brazilian counterpart, and the prices from B3 and the US. Each piece of data only enters the dataset as of its official filing date, so the model doesn’t “see the future”. I audited 47 quarterly SEC files, with 77,000 valid statements.</p><p>Technologies: Python, Polars, Parquet, Pydantic and pytest. Private code.</p>',
       },
       financas: {
         titulo: 'AI-powered personal finance app',
         oQue: 'Solo',
+        linha: 'You send the expense on WhatsApp, and it becomes organized data.',
         html: `<p>You send an expense on WhatsApp, the way you’d say it, and a language model turns the message into organized data. It’s a solo project, built for multiple users, with each one’s data isolated by Row-Level Security in PostgreSQL, and it has more than 150 tests. It isn’t live yet.</p><p>Technologies: FastAPI, PostgreSQL, Next.js, WhatsApp API and OpenAI API. ${externo(ITEM.financas.repositorio, 'GitHub repository')}</p>`,
       },
       leme: {
         titulo: 'Leme',
         oQue: 'Solo',
+        linha: 'The day becomes a sea with islands. The boat shows what to do now.',
         html: '<p>A Windows app that brings calendar, tasks and projects into one window and answers “what should I do now?”. It keeps everything on the computer and syncs between two machines, even after being offline. In development.</p><p>Technologies: Python, FastAPI, React, Tauri, SQLite and PostgreSQL. Private code.</p>',
       },
       quant: {
         titulo: 'Itaú Asset Quant AI Challenge 2026',
         oQue: 'Team of 3',
+        linha: 'The signal from the research didn’t hold up in the test, and the report rejected the thesis.',
         html: `<p>A short-term reversal strategy on nine US sector ETFs. The approval criterion and the placebo tests were registered before the test period was opened. The signal that was significant in the research (p = 0.005) didn’t hold up out of sample (p = 0.90), and the report rejected the thesis. In a team of 3, each of us did a bit of everything: strategy code, data, statistical validation and report. We received a certificate of participation.</p><p>Technologies: Python, a permutation test with 5,000 draws and out-of-sample validation. ${externo(ITEM.quant.repositorio, 'GitHub repository')}</p>`,
       },
       capacitacao: {
         titulo: 'AI Tools Training for Teachers',
+        nomeCurto: 'AI training for teachers',
         oQue: 'Instructor',
+        linha: 'I was one of the AI instructors for more than 900 public school teachers, in 10 groups.',
         html: '<p>I was one of the instructors in an AI training program for more than 900 teachers from Apucarana’s public schools, run by UTFPR Apucarana with the Municipal Education Authority (AME) in 10 groups, from August to October 2026. It brought together teachers from preschool to 5th grade and teachers of Physical Education, English, Spanish and Libras (Brazilian Sign Language). We showed in practice how AI helps plan lessons, create activities and adapt content, and how to use these tools with good judgment. In the evaluation by the August 12 group, 53 of the 57 answers were “Very Good”.</p>',
       },
       decibeis: {
         titulo: 'Decibéis',
         oQue: 'Game in Python',
+        linha: 'Hitting the beat multiplies the damage.',
         html: `<p>A turn-based RPG about a rock band on tour against “The Manager”, with a rhythm minigame that multiplies the damage. I built it on my own as the final project for Object-Oriented Programming (UTFPR, 2026), in Python with pywebview. The README records 361 tests and 95% coverage. ${externo(ITEM.decibeis.repositorio, 'GitHub repository')}</p>`,
       },
       trunfo: {
         titulo: 'Pokémon Top Trumps',
         oQue: 'Game in C',
+        linha: 'Two cards, one attribute. The higher one wins.',
         html: `<p>A card game in the terminal, in C, with the cards read from a CSV and saved to a binary file. I built it on my own as a project for Programming Fundamentals. ${externo(ITEM.trunfo.repositorio, 'GitHub repository')}</p>`,
       },
       mips: {
         titulo: 'MIPS pipeline simulator',
         oQue: 'Python, team of 2',
+        linha: 'Five stages. The instruction that depends on another waits one cycle.',
         html: `<p>A visual simulator of a 32-bit MIPS processor with a 5-stage pipeline, hazard detection and data forwarding, in Python with Tkinter. I built it with a classmate for Computer Architecture and Organization (2025). ${externo(ITEM.mips.repositorio, 'GitHub repository')}</p>`,
       },
       so: {
         titulo: 'Process concurrency in C',
         oQue: 'C, team of 2',
+        linha: 'Five philosophers, five forks, and nobody gets stuck.',
         html: `<p>Producer-consumer and dining philosophers using processes (fork), shared memory and semaphores, with no deadlock. I built it with a classmate for Operating Systems (2026). ${externo(ITEM.so.repositorio, 'GitHub repository')} and ${externo(ITEM.so.video, 'video')}</p>`,
       },
       ordenacao: {
         titulo: 'Sorting algorithm comparison',
         oQue: 'Paper and C',
+        linha: 'Three ways to sort the same list, compared by time and memory.',
         html: `<p>A solo paper in SBC format (Brazilian Computer Society) comparing Bubble Sort, Insertion Sort and Quick Sort in C, by time and memory, on four types of input. Quick Sort with a naive pivot didn’t finish sorting already sorted lists of 500,000 and 1 million elements within the time limit. Written for Data Structures 2 (2026). ${baixar(ITEM.ordenacao.pdf, 'Download the PDF')}.</p>`,
       },
     },

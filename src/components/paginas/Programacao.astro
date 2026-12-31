@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/inicio-programacao.css';
 import { imagem } from '../../dados/imagens';
 import { ENTRA, SOM_ENTRA } from '../../dados/inicio';
 import { COLUNAS_PLANILHA, planilha } from '../../dados/programacao';
@@ -40,7 +41,7 @@ const itensAuto: readonly { readonly icone: string; readonly texto: string }[] =
                 {p.abre.ordemServico.campos.map((campo) => (
                   <p><span>{campo.rotulo}</span><span>{campo.valor}</span></p>
                 ))}
-                <svg viewBox="0 0 120 34" style="fill:none" stroke="#121212" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 24c9-18 14-20 15-13s-8 17-3 17 12-16 15-16-4 15 1 14 8-13 12-13-1 12 3 12 10-19 15-22-9 24-4 23 12-12 17-12 0 10 5 10 14-9 34-13" /></svg>
+                <svg viewBox="0 0 120 34" style="fill:none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 24c9-18 14-20 15-13s-8 17-3 17 12-16 15-16-4 15 1 14 8-13 12-13-1 12 3 12 10-19 15-22-9 24-4 23 12-12 17-12 0 10 5 10 14-9 34-13" /></svg>
               </div>
             );
           }
@@ -89,7 +90,7 @@ const itensAuto: readonly { readonly icone: string; readonly texto: string }[] =
     </div>
   </section>
 
-  <section class="po" id="p-org" data-tom="e" data-cor="#0B6BB0">
+  <section class="po" id="p-org" data-tom="e" data-cor="var(--t4)">
     <h2 data-sobe>{p.org.titulo}</h2>
     <div class="px">
       <img
@@ -155,7 +156,7 @@ const itensAuto: readonly { readonly icone: string; readonly texto: string }[] =
   <section class="pi" id="p-ia" data-tom="c">
     <h2 data-sobe>{p.ia.titulo}</h2>
     <div class="fo" id="sala" data-tom="c">
-      <i class="baixo" data-tom="e" data-cor="#EDEDEA"></i>
+      <i class="baixo" data-tom="e" data-cor="var(--bg)"></i>
       <div class="ph">
         <img src={imagem('sala').src} alt={t.alts.sala} width="1800" height="1013" />
       </div>

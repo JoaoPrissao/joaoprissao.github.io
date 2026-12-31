@@ -129,6 +129,7 @@ export interface TextosIdioma {
     ariaFecharMenu: string;
     ariaMenu: string;
     ariaWhatsapp: string;
+    ariaAoTopo: string;
     ariaOutroIdioma: string;
   };
   rodape: {

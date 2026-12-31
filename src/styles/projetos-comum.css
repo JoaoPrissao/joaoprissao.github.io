@@ -1,0 +1,51 @@
+/* o que a página Projetos e a página de cada destaque dividem */
+.tx {
+  max-width: 43em;
+  text-wrap: pretty;
+}
+.tx > * + * {
+  margin-top: 1em;
+}
+.tx a,
+.xr a,
+.hc dd a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.tx b {
+  font-weight: 400;
+  color: var(--ink);
+}
+.g3 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px 24px;
+  align-items: start;
+}
+.g3 .rt {
+  grid-column: 1 / span 3;
+}
+.g3 .tx {
+  grid-column: 4/-1;
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+  .g3 .rt,
+  .g3 .tx {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .g3,
+  .cur .g3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .g3 .rt,
+  .g3 .tx {
+    grid-column: 1;
+  }
+  .g3 .rt {
+    font-size: 25px;
+  }
+}

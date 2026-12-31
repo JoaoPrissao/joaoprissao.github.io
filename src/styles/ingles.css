@@ -74,7 +74,7 @@
 .vao s {
   position: relative;
   text-decoration: none;
-  color: #9a9a96;
+  color: var(--g4);
   margin-left: 0.05em;
 }
 .vao s i {
@@ -169,7 +169,7 @@
   right: 0;
   top: 9svh;
   bottom: 25svh;
-  background: #1d3a5c;
+  background: var(--t5);
   border-radius: 8px 0 0 8px;
   overflow: hidden;
 }
@@ -365,10 +365,10 @@
 }
 .t3 s {
   text-decoration: none;
-  color: color-mix(in srgb, #121212, #9a9a96 calc(var(--r, 0) * 100%));
+  color: color-mix(in srgb, var(--ink), var(--g4) calc(var(--r, 0) * 100%));
 }
 .t3 s em {
-  background: linear-gradient(#121212, #121212) 0 57% / calc(var(--r, 0) * 100%) max(1.5px, 0.055em) no-repeat;
+  background: linear-gradient(var(--ink), var(--ink)) 0 57% / calc(var(--r, 0) * 100%) max(1.5px, 0.055em) no-repeat;
 }
 .t3 mark {
   background: none;
@@ -413,8 +413,25 @@
   font-size: 17px;
 }
 @media (min-width: 761px) {
+  .pl2,
+  .ent,
+  .cvv {
+    padding-top: calc(var(--cn) - 19px);
+  }
   #i-como {
-    padding-top: 13vw;
+    padding-top: calc(var(--cn) - 7px);
+  }
+}
+@media (min-width: 1001px) {
+  .iq1 .pq {
+    grid-column: 7 / -1;
+    max-width: 34em;
+  }
+  .gp {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ex2 p:first-child {
+    grid-column: 7 / span 3;
   }
 }
 @media (max-width: 1000px) and (min-width: 761px) {
