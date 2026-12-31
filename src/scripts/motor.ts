@@ -101,7 +101,7 @@ export function barra(c: string) {
   if (c === corBarra) return;
   corBarra = c;
   raiz.style.backgroundColor = c;
-  raiz.style.scrollbarColor = '#8E8E8A ' + c;
+  raiz.style.scrollbarColor = 'var(--md) ' + c;
 }
 
 function tomEm(y: number): string {
@@ -114,11 +114,11 @@ function tomEm(y: number): string {
 }
 
 function corEm(y: number): string {
-  let c = '#EDEDEA';
+  let c = 'var(--bg)';
   for (const s of $$<HTMLElement>('main [data-tom]')) {
     const r = s.getBoundingClientRect();
     if (r.top <= y && r.bottom > y) {
-      c = s.dataset.cor || (s.dataset.tom === 'e' ? '#121212' : '#EDEDEA');
+      c = s.dataset.cor || (s.dataset.tom === 'e' ? 'var(--ink)' : 'var(--bg)');
     }
   }
   return c;
@@ -128,6 +128,7 @@ export function iniciarLaco() {
   const corpo = document.body;
   const menu = $<HTMLButtonElement>('#menu');
   const zap = $<HTMLAnchorElement>('#zap');
+  const aoTopo = $<HTMLButtonElement>('#ao-topo');
 
   let ant = scrollY;
   let tAnt = performance.now();
@@ -182,11 +183,16 @@ export function iniciarLaco() {
         zap.classList.toggle('vi2', y > H * 0.5 && cTop > H * 0.8);
         zap.classList.toggle('es2', tomEm(H - 48) === 'e');
       }
+      if (aoTopo) {
+        const r = aoTopo.getBoundingClientRect();
+        aoTopo.classList.toggle('vi2', y > H * 0.9);
+        aoTopo.classList.toggle('es2', tomEm(r.top + r.height / 2) === 'e');
+      }
       const coberto =
         raiz.classList.contains('saudacao') ||
         raiz.classList.contains('entrando') ||
         corpo.classList.contains('aberto');
-      barra(coberto ? '#121212' : estadoMotor.ocupado ? corBarra : corEm(H * 0.5));
+      barra(coberto ? 'var(--ink)' : estadoMotor.ocupado ? corBarra : corEm(H * 0.5));
     }
 
     requestAnimationFrame(passo);

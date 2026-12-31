@@ -94,9 +94,11 @@ if (org && gg.length >= 3) {
   registrarCena(org, (r) => {
     const { W, H } = estadoMotor;
     const c = ((r.top + r.height / 2 - H / 2) / H) * (W > 760 ? 1 : 0.8);
+    // Passado o meio da tela os celulares param: se continuassem descendo, cobririam o texto de baixo.
+    const k = Math.max(0, c);
     g0.style.transform = `translate3d(0,${(c * 3).toFixed(2)}vw,0)`;
-    g1.style.transform = `translate3d(0,${(c * -6).toFixed(2)}vw,0)`;
-    g2.style.transform = `translate3d(0,${(c * -11).toFixed(2)}vw,0)`;
+    g1.style.transform = `translate3d(0,${(k * -6).toFixed(2)}vw,0)`;
+    g2.style.transform = `translate3d(0,${(k * -11).toFixed(2)}vw,0)`;
   });
 }
 

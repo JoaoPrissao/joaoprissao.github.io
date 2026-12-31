@@ -1,4 +1,4 @@
-import { $, lenis } from './motor';
+import { $, lenis, rolar } from './motor';
 
 const corpo = document.body;
 
@@ -33,6 +33,7 @@ export function iniciarMenu() {
 
   menu?.addEventListener('click', () => (corpo.classList.contains('aberto') ? fecharMenu() : abrirMenu()));
   sombra?.addEventListener('click', fecharMenu);
+  $('#ao-topo')?.addEventListener('click', () => rolar(0));
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') fecharMenu();
   });

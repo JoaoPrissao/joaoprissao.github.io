@@ -1,0 +1,34 @@
+---
+// Uma coisa da bancada: o desenho, a área que responde ao mouse e, se for de parede, a sombra.
+import { donoDe, medidaDe, pecaDe, type Coisa, type Lugar } from '../../dados/bancada';
+import { DESENHOS } from '../../dados/desenhos';
+import { imagem } from '../../dados/imagens';
+
+interface Props {
+  coisa: Coisa;
+  // Vazio quando não coube na janela padrão: o navegador decide de novo no tamanho de quem abriu.
+  lugar?: Lugar;
+}
+
+const { coisa, lugar } = Astro.props;
+const { w, h, b0, b1, parede } = medidaDe(coisa);
+const desenho = DESENHOS[pecaDe(coisa)].replace('%TELA%', imagem('gerezin').src);
+const estilo = lugar
+  ? `transform:translate(${lugar.x.toFixed(1)}px,${lugar.y.toFixed(1)}px) scale(${lugar.s.toFixed(3)})`
+  : undefined;
+---
+
+<g
+  class:list={['coisa', { pendurada: lugar?.onde === 'parede', guardada: !lugar }]}
+  data-coisa={coisa}
+  data-projeto={donoDe(coisa)}
+  style={estilo}
+>
+  {parede && (
+    <rect class="f-sombra atras" x={-w / 2 + 9} y={-h + 10} width={w} height={h} rx="3" transform={coisa === 'grifo' ? 'rotate(-2 0 -67)' : undefined} />
+  )}
+  <g class="leve">
+    <rect class="toque" x={b0 - 4} y={-h - 8} width={b1 - b0 + 8} height={h + 8} />
+    <g set:html={desenho} />
+  </g>
+</g>

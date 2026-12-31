@@ -1,0 +1,44 @@
+---
+// A bancada: cada coisa em cima dela é um projeto, e a luz vem da luminária. Quem arruma é dados/bancada.ts.
+import Coisa from './Coisa.astro';
+import { arranjoCompleto, arruma } from '../../dados/bancada';
+
+const arranjo = arranjoCompleto();
+const { pos, tabuas } = arruma(arranjo);
+---
+
+<svg class="desenho bancada" viewBox="0 0 1600 716" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <g class="lado"><path class="luz" d="M224 408L304 402L432 566H112Z" /></g>
+  <g class="parede">
+    <g class="tabuas">
+      {tabuas.map(({ x0, x1, y }) => (
+        <g class="tabua" style={`transform:translate(${x0.toFixed(1)}px,${y}px)`}>
+          <rect class="f-sombra" x="8" y="14" width={x1 - x0} height="14" />
+          <rect class="f4" width={x1 - x0} height="13" rx="2" />
+          <rect class="f5" y="9" width={x1 - x0} height="4" rx="2" />
+          <path class="f5" d={`M34 13h11v24zM${(x1 - x0 - 34).toFixed(1)} 13h-11v24z`} />
+        </g>
+      ))}
+    </g>
+    {[...arranjo.parede, ...arranjo.prateleira].map((c) => <Coisa coisa={c} lugar={pos[c]} />)}
+  </g>
+  <rect class="f4" x="-1200" y="566" width="4000" height="60" />
+  <rect class="f5" x="-1200" y="583" width="4000" height="600" />
+  <g class="frente">
+    <g class="lado luminaria">
+      <g transform="translate(172 566) scale(0.96)">
+        <rect class="toque" x="-52" y="-226" width="200" height="226" />
+        <path class="traco" d="M-10 -10L-28 -96L54 -172" stroke-width="8" />
+        <circle class="f4" cx="-28" cy="-96" r="8.5" />
+        <rect class="f-tinta" x="-48" y="-12" width="96" height="12" rx="6" />
+        <g transform="rotate(-6 92 -166)">
+          <path class="f4" d="M45 -166A47 47 0 0 1 139 -166Z" />
+          <path class="f5" d="M104 -211.5A47 47 0 0 1 139 -166H112Z" />
+          <rect class="f-tinta" x="78" y="-221" width="28" height="12" rx="4" />
+        </g>
+        <circle id="lampada" class="f-papel" cx="93" cy="-163" r="12" />
+      </g>
+    </g>
+    {arranjo.mesa.map((c) => <Coisa coisa={c} lugar={pos[c]} />)}
+  </g>
+</svg>

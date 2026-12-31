@@ -39,7 +39,7 @@ export interface NumeroDestaque {
 }
 
 export interface CasoTextos {
-  // Nome curto, usado no cartão de Projetos, na linha "Por área" e no "Próximo projeto".
+  // Nome curto, usado na bancada, na cena do destaque e no "Próximo projeto".
   readonly nomeCurto: string;
   // Subtítulo do h1 (só o Grifo Lab).
   readonly subtitulo?: string;
@@ -76,22 +76,24 @@ export interface TextosDestaques {
   };
 }
 
-// Painel de cada destaque na página Projetos.
+// Cada destaque na página Projetos: na legenda da bancada e na cena dele.
 export interface PainelCaso {
-  // Frase do cartão em "Destaques".
   readonly resumo: string;
-  // Papel de quem escreve, no rótulo da linha "Por área" e no começo do texto pequeno do cartão.
+  // Resultado que sustenta o resumo, só na cena do destaque.
+  readonly prova?: string;
+  // Papel de quem escreve e o período, no texto pequeno ("Fiz sozinho", "2025 até hoje").
   readonly papel: string;
-  // Papel do texto pequeno do cartão, quando difere do rótulo da linha "Por área" (só a Gerezin em inglês).
-  readonly papelCartao?: string;
-  // Período mostrado depois do papel no cartão ("2026", "2025 até hoje").
   readonly periodo: string;
 }
 
 export interface TextoItemProjeto {
   readonly titulo: string;
-  // Coluna do meio da linha ("Equipe de 3", "Jogo em C").
+  // Nome na bancada e na prateleira, quando o título é comprido demais (só a capacitação).
+  readonly nomeCurto?: string;
+  // Texto pequeno, antes do ano ("Equipe de 3", "Jogo em C").
   readonly oQue: string;
+  // Uma frase, na legenda da bancada.
+  readonly linha: string;
   readonly html: string;
 }
 
@@ -102,15 +104,27 @@ export interface ExperienciaTexto {
   readonly texto: string;
 }
 
+// O que a bancada diz e que não é de um projeto só.
+export interface TextosBancada {
+  readonly procuro: string;
+  readonly lerSobre: string;
+  // Título da prateleira de baixo; {n} vira o número por extenso.
+  readonly mais: string;
+  readonly tudo: string;
+  // "1 de 14", na fila do celular.
+  readonly de: string;
+  readonly ariaFila: string;
+  // Rótulos da cena do Monitor de ruído.
+  readonly limite: string;
+  readonly agora: string;
+}
+
 export interface TextosPagina {
-  readonly ariaVer: string;
-  readonly destaques: string;
-  readonly porArea: string;
+  readonly bancada: TextosBancada;
   readonly apresentacao: string;
   readonly ariaAreas: string;
   // Nomes das 4 áreas do filtro, na ordem dos índices de AreaIndice.
   readonly areas: readonly [string, string, string, string];
-  readonly outros: string;
   readonly casos: Readonly<Record<ProjetoDestaqueId, PainelCaso>>;
   readonly itens: Readonly<Record<ProjetoItemId, TextoItemProjeto>>;
   readonly emAndamento: string;

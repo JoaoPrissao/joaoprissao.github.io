@@ -10,43 +10,38 @@ export interface CasoDados {
   // Cor do fundo do destaque (`--c`) e do texto sobre ela (`--f`).
   readonly cor: string;
   readonly corTexto: string;
-  // [imagem do topo e do cartão, imagem de "A solução"/"O produto"/"O problema"].
+  // [imagem do topo, imagem de "A solução"/"O produto"/"O problema"].
   readonly imagens: readonly [NomeImagem, NomeImagem];
-  readonly ano: string;
   // Links externos citados nos textos do destaque.
   readonly links: Readonly<Record<string, string>>;
 }
 
 export const CASO: Readonly<Record<ProjetoDestaqueId, CasoDados>> = {
   gerezin: {
-    cor: '#0B6BB0',
+    cor: 'var(--t4)',
     corTexto: '#fff',
     imagens: ['gerezin', 'gz-nota'],
-    ano: '2025',
     links: {},
   },
   nextm: {
-    cor: '#173B32',
+    cor: 'var(--t5)',
     corTexto: '#fff',
     imagens: ['nextm', 'nx-revisao'],
-    ano: '2026',
     links: { demo: 'https://nex-tm.vercel.app' },
   },
   grifo: {
-    cor: '#CBB6E8',
-    corTexto: '#121212',
+    cor: 'var(--t2)',
+    corTexto: 'var(--ink)',
     imagens: ['grifo', 'jurimetria'],
-    ano: '2026',
     links: {
       repositorio: 'https://github.com/JoaoPrissao/oficina-destilacao-juridica',
       video: 'https://youtu.be/kTD4k7NPU8s',
     },
   },
   monitor: {
-    cor: '#BFD6F2',
-    corTexto: '#121212',
+    cor: 'var(--t1)',
+    corTexto: 'var(--ink)',
     imagens: ['monitor', 'dose'],
-    ano: '2026',
     links: { repositorio: 'https://github.com/Caruzz0o/monitor-ruido-epi' },
   },
 };
@@ -67,16 +62,9 @@ export const CURVA_VALORES: readonly number[] = [47, 84.5, 87.5, 92];
 // Quadros da sequência de exemplo do Monitor de ruído: 1 = com protetor, 0 = sem.
 export const QUADROS: readonly number[] = [1, 1, 0, 1, 1, 0, 1, 0, 0, 1];
 
-// Áreas do filtro "Por área", por índice: 0 Dados e IA, 1 Sistemas e produto, 2 Mercado financeiro, 3 Outros projetos.
+// Áreas do filtro da prateleira de baixo, por índice: 0 Dados e IA, 1 Sistemas e produto, 2 Mercado financeiro, 3 Outros projetos.
 export const AREAS_N = 4;
 export type AreaIndice = 0 | 1 | 2 | 3;
-
-export const AREA_CASO: Readonly<Record<ProjetoDestaqueId, readonly AreaIndice[]>> = {
-  gerezin: [1, 0],
-  nextm: [0, 1],
-  grifo: [0],
-  monitor: [0],
-};
 
 export type ProjetoItemId =
   | 'alpha'
@@ -93,15 +81,16 @@ export type ProjetoItemId =
 export interface ItemProjeto {
   readonly id: ProjetoItemId;
   readonly areas: readonly AreaIndice[];
-  // Vazio quando o item está em andamento (a coluna mostra "Em andamento").
+  // Vazio quando o item está em andamento (a página mostra "Em andamento").
   readonly ano: string;
   readonly emAndamento: boolean;
   // Links externos citados no texto do item.
   readonly links: Readonly<Record<string, string>>;
 }
 
-export const CARDS: readonly ItemProjeto[] = [
-  { id: 'alpha', areas: [2, 0], ano: '', emAndamento: true, links: {} },
+// Os projetos sem página própria, na ordem da prateleira de baixo da página Projetos. A coisa que representa cada um
+// e o lugar dela na bancada ficam em bancada.ts.
+export const ITENS: readonly ItemProjeto[] = [
   {
     id: 'financas',
     areas: [1, 0],
@@ -109,6 +98,7 @@ export const CARDS: readonly ItemProjeto[] = [
     emAndamento: true,
     links: { repositorio: 'https://github.com/JoaoPrissao/Projeto-Financas' },
   },
+  { id: 'alpha', areas: [2, 0], ano: '', emAndamento: true, links: {} },
   { id: 'leme', areas: [1], ano: '', emAndamento: true, links: {} },
   {
     id: 'quant',
@@ -118,9 +108,6 @@ export const CARDS: readonly ItemProjeto[] = [
     links: { repositorio: 'https://github.com/01110100chony/Quant_AI_Itau_Challenge' },
   },
   { id: 'capacitacao', areas: [0], ano: '2026', emAndamento: false, links: {} },
-];
-
-export const OUTROS: readonly ItemProjeto[] = [
   {
     id: 'decibeis',
     areas: [3],
@@ -161,30 +148,25 @@ export const OUTROS: readonly ItemProjeto[] = [
   },
 ];
 
-// Contagem de projetos do menu, do rodapé e da página: destaques + cards + outros.
-export const TOTAL_PROJETOS = CASOS.length + CARDS.length + OUTROS.length;
+// Contagem de projetos do menu, do rodapé e da página.
+export const TOTAL_PROJETOS = CASOS.length + ITENS.length;
 
-// Quantas linhas de "Por área" têm a área `i` (os 4 casos, os cards e os outros).
+// Quantos itens da prateleira de baixo têm a área `i`.
 export function contagemArea(i: AreaIndice): number {
-  const listas: readonly (readonly AreaIndice[])[] = [
-    ...CASOS.map(id => AREA_CASO[id]),
-    ...CARDS.map(c => c.areas),
-    ...OUTROS.map(o => o.areas),
-  ];
-  return listas.filter(areas => areas.includes(i)).length;
+  return ITENS.filter(x => x.areas.includes(i)).length;
 }
 
-// Itens da Experiência que levam a um estudo de caso ou a um card, na ordem de EXPER (null = sem link).
+// Itens da Experiência que levam a um estudo de caso ou a um item da prateleira, na ordem de EXPER (null = sem link).
 export type LigaExperiencia =
   | { readonly caso: ProjetoDestaqueId }
-  | { readonly card: ProjetoItemId }
+  | { readonly item: ProjetoItemId }
   | null;
 
 export const LIGA_EXPERIENCIA: readonly LigaExperiencia[] = [
   { caso: 'gerezin' },
   null,
-  { card: 'alpha' },
-  { card: 'capacitacao' },
+  { item: 'alpha' },
+  { item: 'capacitacao' },
 ];
 
 // Início e fim de cada barra da Experiência, em anos decimais (mês/12). Fim 0 = até hoje.

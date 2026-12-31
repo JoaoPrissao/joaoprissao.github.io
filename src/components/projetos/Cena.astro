@@ -1,0 +1,69 @@
+---
+// Um destaque em cena: o nome, o que é, e a imagem de verdade. O movimento fica em scripts/cenas/projetos-cenas.ts.
+import { imagem } from '../../dados/imagens';
+import type { ProjetoDestaqueId } from '../../dados/inicio';
+import { caminho, textos, type Lang } from '../../i18n';
+import { textosProjetos } from '../../i18n/projetos';
+
+interface Props {
+  id: ProjetoDestaqueId;
+  lang: Lang;
+  // Qual dos cinco tons do azul é o fundo.
+  tom: 1 | 2 | 4 | 5;
+  // A cena que nasce do notebook da bancada já chega com ele aberto.
+  aberta?: boolean;
+}
+
+const { id, lang, tom, aberta = false } = Astro.props;
+const t = textos(lang);
+const { destaques, pagina } = textosProjetos(lang);
+const caso = pagina.casos[id];
+const nome = destaques.casos[id].nomeCurto;
+const letra = nome.length > 11 ? 'comprido' : nome.length > 8 ? 'medio' : undefined;
+---
+
+<div class:list={['cena', `cena-${id}`, `tom${tom}`, { aberta }]} data-cena={id} data-bola={t.bola.ver}>
+  {id === 'monitor' && (
+    <Fragment>
+      <svg class="mar" viewBox="0 0 1525 400" preserveAspectRatio="none" aria-hidden="true">
+        <path class="m1" /><path class="m2" /><path class="m3" />
+        <clipPath id="acima-do-limite"><rect x="0" y="-60" width="1525" height="200" /></clipPath>
+        <path class="m4" clip-path="url(#acima-do-limite)" />
+        <path class="m5" d="M0 140H1525" />
+      </svg>
+      <p class="limite">{pagina.bancada.limite}</p>
+    </Fragment>
+  )}
+  <div class="miolo">
+    <div class="dizer">
+      <h2 class={letra}>{id === 'grifo' ? <Fragment><mark>Grifo</mark> Lab</Fragment> : nome}</h2>
+      <p>{caso.resumo}</p>
+      {caso.prova && <p class="prova">{caso.prova}</p>}
+      <small>{caso.papel}. {caso.periodo}</small>
+      <a class="ver" href={caminho(id, lang)} aria-label={`${pagina.verProjeto}: ${nome}`}>{pagina.verProjeto}</a>
+    </div>
+    <div class="vista">
+      {id === 'gerezin' && (
+        <div class="montagem mt-gerezin">
+          <div class="laptop"><div class="tela"><img src={imagem('gerezin').src} alt={t.alts.gerezin} /></div><i class="teclado"></i></div>
+          <img class="nota" src={imagem('gz-recibo').src} alt={t.alts['gz-recibo']} />
+          <div class="celular"><img src={imagem('gz-assinatura').src} alt={t.alts['gz-assinatura']} /><b></b></div>
+        </div>
+      )}
+      {id === 'nextm' && (
+        <div class="montagem mt-nextm">
+          <img class="foto" src={imagem('trofeu').src} alt={t.alts.trofeu} />
+          <img class="janela" src={imagem('nextm-painel').src} alt={t.alts['nextm-painel']} />
+          <svg class="fio" viewBox="0 0 1000 625" preserveAspectRatio="none" aria-hidden="true"><path d="M-640 610C-440 660 -260 560 -60 604S 210 660 296 520S 262 236 376 222" /></svg>
+        </div>
+      )}
+      {id === 'grifo' && (
+        <div class="montagem mt-grifo">
+          <img class="janela segunda" src={imagem('jurimetria').src} alt={t.alts.jurimetria} />
+          <img class="janela" src={imagem('grifo').src} alt={t.alts.grifo} />
+        </div>
+      )}
+      {id === 'monitor' && <div class="decibel"><b>86</b><span>dB(A)<br />{pagina.bancada.agora}</span></div>}
+    </div>
+  </div>
+</div>
